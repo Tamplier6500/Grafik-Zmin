@@ -366,34 +366,91 @@
       position: sticky;
       top: 0;
       z-index: 20;
-      background: var(--thead-bg);
-      color: var(--thead-text);
-      border-bottom: 1px solid var(--border);
-      padding: 6px 14px;
-      font-size: 13px;
+      background: linear-gradient(90deg, #1e293b 0%, #334155 100%);
+      color: #f8fafc;
+      border-top: 2px solid #2563eb;
+      border-bottom: 2px solid #2563eb;
+      padding: 8px 14px;
+      font-size: 13.5px;
       font-weight: 800;
-      letter-spacing: 0.3px;
+      letter-spacing: 0.5px;
       display: flex;
       align-items: center;
       justify-content: space-between;
       text-transform: uppercase;
+      box-shadow: 0 3px 8px rgba(15, 23, 42, 0.18);
+    }
+
+    body.dark .month-divider {
+      background: linear-gradient(90deg, #0f172a 0%, #1e293b 100%);
+      color: #f1f5f9;
+      border-top: 2px solid #60a5fa;
+      border-bottom: 2px solid #60a5fa;
+      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.45);
     }
 
     .month-divider.other-month-div {
-      background: var(--other-month-thead);
-      color: #b45309;
+      background: linear-gradient(90deg, #78350f 0%, #92400e 100%);
+      color: #fef3c7;
+      border-top-color: #f59e0b;
+      border-bottom-color: #f59e0b;
     }
 
     body.dark .month-divider.other-month-div {
-      color: #fbbf24;
+      background: linear-gradient(90deg, #451a03 0%, #78350f 100%);
+      color: #fde68a;
+      border-top-color: #fbbf24;
+      border-bottom-color: #fbbf24;
     }
 
-    .day-row.other-month-row {
-      background: var(--other-month-surface);
+    .month-divider-badge {
+      font-size: 11px;
+      font-weight: 800;
+      padding: 2px 8px;
+      border-radius: 6px;
+      background: rgba(255, 255, 255, 0.16);
+      color: inherit;
     }
 
-    .day-row.other-month-row.weekend {
-      background: var(--other-month-weekend);
+    /* Full schedule background tint when a day in another month is selected */
+    body.selected-other-month .schedule-scroll {
+      background: #efe7d6;
+    }
+
+    body.selected-other-month .day-row {
+      background: #f5efe2;
+    }
+
+    body.selected-other-month .day-row.weekend {
+      background: #eadfc9;
+    }
+
+    body.selected-other-month .grid-header {
+      background: #e6dac3;
+    }
+
+    body.selected-other-month .bottom-nav {
+      background: #f2e9d8;
+    }
+
+    body.dark.selected-other-month .schedule-scroll {
+      background: #282133;
+    }
+
+    body.dark.selected-other-month .day-row {
+      background: #2b2436;
+    }
+
+    body.dark.selected-other-month .day-row.weekend {
+      background: #342b42;
+    }
+
+    body.dark.selected-other-month .grid-header {
+      background: #332a40;
+    }
+
+    body.dark.selected-other-month .bottom-nav {
+      background: #2d2538;
     }
 
     .day-row {
@@ -427,8 +484,28 @@
     }
 
     .day-row.today {
-      background: var(--today-bg);
-      box-shadow: inset 3px 0 0 var(--today-border);
+      background: linear-gradient(90deg, rgba(37, 99, 235, 0.22) 0%, var(--today-bg) 45%, rgba(37, 99, 235, 0.14) 100%) !important;
+      box-shadow: inset 5px 0 0 #2563eb, inset 0 1.5px 0 rgba(37, 99, 235, 0.55), inset 0 -1.5px 0 rgba(37, 99, 235, 0.55);
+      position: relative;
+      z-index: 2;
+    }
+
+    body.dark .day-row.today {
+      background: linear-gradient(90deg, rgba(96, 165, 250, 0.28) 0%, var(--today-bg) 45%, rgba(96, 165, 250, 0.18) 100%) !important;
+      box-shadow: inset 5px 0 0 #60a5fa, inset 0 1.5px 0 rgba(96, 165, 250, 0.6), inset 0 -1.5px 0 rgba(96, 165, 250, 0.6);
+    }
+
+    .day-row.today .date-cell {
+      background: rgba(37, 99, 235, 0.12);
+    }
+
+    body.dark .day-row.today .date-cell {
+      background: rgba(96, 165, 250, 0.16);
+    }
+
+    .day-row.today .date-dow {
+      color: var(--today-border);
+      font-weight: 700;
     }
 
     .day-row.selected {
@@ -2109,11 +2186,11 @@
 
     function updateMetaThemeColor() {
       const isDark = state.theme === 'dark';
-      const isOtherMonth = viewYear !== today.getFullYear() || viewMonth !== today.getMonth();
+      const isSelOther = document.body.classList.contains('selected-other-month');
       const metaTheme = document.getElementById('metaThemeColor');
       if (metaTheme) {
-        if (isDark) metaTheme.setAttribute('content', isOtherMonth ? '#2a2535' : '#232834');
-        else metaTheme.setAttribute('content', isOtherMonth ? '#f3ede0' : '#ffffff');
+        if (isDark) metaTheme.setAttribute('content', isSelOther ? '#2d2538' : '#232834');
+        else metaTheme.setAttribute('content', isSelOther ? '#f2e9d8' : '#ffffff');
       }
     }
 
@@ -2722,6 +2799,7 @@
     // --- Short Tap Selection, Long Press, Double Tap & Horizontal Swipe for Next/Prev Month ---
     function selectRowDay(iso) {
       selectedDateStr = iso;
+      syncSelectedMonthBackground();
       haptic('light');
       const container = document.getElementById('scheduleScroll');
       if (!container) return;
@@ -3084,8 +3162,8 @@
       const isOtherFromToday = (y !== today.getFullYear() || m !== today.getMonth());
 
       let html = `<div class="month-divider ${isOtherFromToday ? 'other-month-div' : ''}" data-ym="${y}-${pad2(m + 1)}" data-year="${y}" data-month="${m}">
-        <span>${MONTHS_UA[m]} ${y}</span>
-        <span style="font-size:11px;opacity:0.8;">${pad2(m + 1)}.${y}</span>
+        <span>📅 ${MONTHS_UA[m]} ${y}</span>
+        <span class="month-divider-badge">${pad2(m + 1)}.${y}</span>
       </div>`;
 
       for (let day = 1; day <= daysInMonth; day++) {
@@ -3103,7 +3181,6 @@
         const dayBdays = state.birthdays.filter((b) => b && b.mmdd === mmdd);
 
         const rowClasses = ['day-row'];
-        if (isOtherFromToday) rowClasses.push('other-month-row');
         if (isWeekend) rowClasses.push('weekend');
         if (holidayName) rowClasses.push('holiday');
         if (isToday) rowClasses.push('today');
@@ -3155,6 +3232,24 @@
       return html;
     }
 
+    let hoveredOtherMonth = false;
+
+    function refreshTopMonthLabel() {
+      const viewLbl = document.getElementById('viewMonthLabel');
+      if (viewLbl) {
+        viewLbl.textContent = hoveredOtherMonth
+          ? `${MONTHS_UA[viewMonth]} ${viewYear} • інший місяць`
+          : `${MONTHS_UA[viewMonth]} ${viewYear}`;
+      }
+    }
+
+    function syncSelectedMonthBackground() {
+      const selDate = parseISODate(selectedDateStr);
+      const isSelOther = selDate.getFullYear() !== today.getFullYear() || selDate.getMonth() !== today.getMonth();
+      document.body.classList.toggle('selected-other-month', isSelOther);
+      updateMetaThemeColor();
+    }
+
     function updateVisibleMonthHeader(y, m) {
       if (viewYear === y && viewMonth === m) return;
       viewYear = y;
@@ -3162,13 +3257,7 @@
       const isOtherMonth = viewYear !== today.getFullYear() || viewMonth !== today.getMonth();
       document.body.classList.toggle('other-month', isOtherMonth);
       updateMetaThemeColor();
-
-      const viewLbl = document.getElementById('viewMonthLabel');
-      if (viewLbl) {
-        viewLbl.textContent = isOtherMonth
-          ? `${MONTHS_UA[viewMonth]} ${viewYear} • інший місяць`
-          : `${MONTHS_UA[viewMonth]} ${viewYear}`;
-      }
+      refreshTopMonthLabel();
 
       const periodBadge = document.getElementById('navPeriodBadge');
       if (periodBadge) {
@@ -3255,7 +3344,8 @@
 
       container.innerHTML = html;
 
-      // Force header refresh for current viewYear/viewMonth
+      // Force header and selected-month background refresh
+      syncSelectedMonthBackground();
       const curY = viewYear;
       const curM = viewMonth;
       viewYear = -1;
@@ -3872,7 +3962,25 @@
     bindHeaderTouchEvents();
     bindScheduleTouchEvents();
     bindTodayButtonEvents();
-    document.getElementById('scheduleScroll').addEventListener('scroll', syncActiveMonthOnScroll, { passive: true });
+    const schedScrollEl = document.getElementById('scheduleScroll');
+    schedScrollEl.addEventListener('scroll', syncActiveMonthOnScroll, { passive: true });
+    schedScrollEl.addEventListener('pointerover', (e) => {
+      const target = e.target.closest('.day-row, .month-divider');
+      if (!target) return;
+      const y = Number(target.dataset.year);
+      const m = Number(target.dataset.month);
+      const nextHoverOther = !Number.isNaN(y) && !Number.isNaN(m) && (y !== today.getFullYear() || m !== today.getMonth());
+      if (hoveredOtherMonth !== nextHoverOther) {
+        hoveredOtherMonth = nextHoverOther;
+        refreshTopMonthLabel();
+      }
+    });
+    schedScrollEl.addEventListener('pointerleave', () => {
+      if (hoveredOtherMonth) {
+        hoveredOtherMonth = false;
+        refreshTopMonthLabel();
+      }
+    });
     renderSchedule(selectedDateStr);
     checkRemoteVersion(false);
     evaluateAndFireDueNotifications();
