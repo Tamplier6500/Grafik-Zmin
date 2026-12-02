@@ -141,12 +141,13 @@
 
     html {
       height: 100%;
-      background: #181c24;
-      color-scheme: dark light;
+      background-color: #181c24;
+      color-scheme: dark;
     }
 
     html.light-root {
-      background: #ffffff;
+      background-color: #ffffff;
+      color-scheme: light;
     }
 
     body {
@@ -1263,7 +1264,7 @@
   </style>
 </head>
 <body>
-  <script>(function(){try{var r=localStorage.getItem("shift_schedule_pwa_v6")||localStorage.getItem("shift_schedule_pwa_v5");if(r){var p=JSON.parse(r);if(p&&p.theme==="light"){document.documentElement.classList.add("light-root");var m=document.getElementById("metaThemeColor");if(m)m.setAttribute("content","#ffffff");return;}}document.body.classList.add("dark");}catch(e){}})();</script>
+  <script>(function(){try{var r=localStorage.getItem("shift_schedule_pwa_v6")||localStorage.getItem("shift_schedule_pwa_v5");if(r){var p=JSON.parse(r);if(p&&p.theme==="light"){document.documentElement.classList.add("light-root");document.documentElement.style.backgroundColor="#ffffff";document.documentElement.style.colorScheme="light";var m=document.getElementById("metaThemeColor");if(m)m.setAttribute("content","#ffffff");return;}}document.documentElement.style.backgroundColor="#232834";document.documentElement.style.colorScheme="dark";document.body.classList.add("dark");}catch(e){}})();</script>
 
   <!-- Update Available Banner -->
   <div id="updateBanner" class="update-banner" role="alert">
@@ -1387,7 +1388,7 @@
         </button>
         <input id="backupInput" type="file" accept=".json" style="display:none" onchange="importBackup(event)" />
         <div class="version-footer" style="display:flex;align-items:center;justify-content:center;gap:8px;padding-top:6px;">
-          <span>Версія додатку: <b id="updateCheckStatus">v1.9.0</b></span>
+          <span>Версія додатку: <b id="updateCheckStatus">v1.9.4</b></span>
           <button type="button" title="Оновити сторінку / перевірити оновлення" onclick="haptic('light'); forceRefreshApp()" style="width:28px;height:28px;border-radius:50%;border:1px solid var(--border);background:var(--surface-2);color:var(--text);display:inline-flex;align-items:center;justify-content:center;cursor:pointer;font-size:14px;line-height:1;">↻</button>
         </div>
       </div>
@@ -1713,8 +1714,8 @@
   </div>
 
   <script>
-    const APP_VERSION = 'v1.9.0';
-    const APP_BUILD = 190;
+    const APP_VERSION = 'v1.9.4';
+    const APP_BUILD = 194;
     const SHIFTS = ['А', 'Б', 'В', 'Г', 'Д'];
     const EXAM_TYPES = ['ОП', 'ПБ', 'ПТЕ', 'НПАОП', 'РБ', 'ПНЯРБ'];
     const DOW_UA = ['Нд', 'Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб'];
@@ -2212,10 +2213,12 @@
     function updateMetaThemeColor() {
       const isDark = state.theme === 'dark';
       const isSelOther = document.body.classList.contains('selected-other-month');
+      const bgHex = isDark ? (isSelOther ? '#2d2538' : '#232834') : (isSelOther ? '#f2e9d8' : '#ffffff');
+      document.documentElement.style.backgroundColor = bgHex;
+      document.documentElement.style.colorScheme = isDark ? 'dark' : 'light';
       const metaTheme = document.getElementById('metaThemeColor');
       if (metaTheme) {
-        if (isDark) metaTheme.setAttribute('content', isSelOther ? '#2d2538' : '#232834');
-        else metaTheme.setAttribute('content', isSelOther ? '#f2e9d8' : '#ffffff');
+        metaTheme.setAttribute('content', bgHex);
       }
     }
 
