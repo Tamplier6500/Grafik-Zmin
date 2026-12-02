@@ -1386,9 +1386,9 @@
           <span>📂 Відновити з копії (JSON)</span>
           <span>›</span>
         </button>
-        <input id="backupInput" type="file" accept=".json" style="display:none" onchange="importBackup(event)" />
+        <input id="backupInput" type="file" accept=".json,application/json,text/plain,*/*" style="display:none" onchange="importBackup(event)" />
         <div class="version-footer" style="display:flex;align-items:center;justify-content:center;gap:8px;padding-top:6px;">
-          <span>Версія додатку: <b id="updateCheckStatus">v1.9.4</b></span>
+          <span>Версія додатку: <b id="updateCheckStatus">v1.9.5</b></span>
           <button type="button" title="Оновити сторінку / перевірити оновлення" onclick="haptic('light'); forceRefreshApp()" style="width:28px;height:28px;border-radius:50%;border:1px solid var(--border);background:var(--surface-2);color:var(--text);display:inline-flex;align-items:center;justify-content:center;cursor:pointer;font-size:14px;line-height:1;">↻</button>
         </div>
       </div>
@@ -1714,8 +1714,8 @@
   </div>
 
   <script>
-    const APP_VERSION = 'v1.9.4';
-    const APP_BUILD = 194;
+    const APP_VERSION = 'v1.9.5';
+    const APP_BUILD = 195;
     const SHIFTS = ['А', 'Б', 'В', 'Г', 'Д'];
     const EXAM_TYPES = ['ОП', 'ПБ', 'ПТЕ', 'НПАОП', 'РБ', 'ПНЯРБ'];
     const DOW_UA = ['Нд', 'Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб'];
@@ -2109,19 +2109,21 @@
     }
 
     // --- Storage & Migration ---
-    function loadState() {
-      try {
-        const raw =
-          localStorage.getItem(STORAGE_KEY) ||
-          localStorage.getItem('shift_schedule_pwa_v5') ||
-          localStorage.getItem('shift_schedule_pwa_v4');
-        if (raw) {
-          const parsed = JSON.parse(raw);
-          if (parsed && typeof parsed === 'object') {
-            state = { ...state, ...parsed };
+    function loadState(skipStorageRead = false) {
+      if (!skipStorageRead) {
+        try {
+          const raw =
+            localStorage.getItem(STORAGE_KEY) ||
+            localStorage.getItem('shift_schedule_pwa_v5') ||
+            localStorage.getItem('shift_schedule_pwa_v4');
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (parsed && typeof parsed === 'object') {
+              state = { ...state, ...parsed };
+            }
           }
-        }
-      } catch (e) {}
+        } catch (e) {}
+      }
 
       if (!Array.isArray(state.fiveDays) || state.fiveDays.length !== 5) {
         state.fiveDays = DEFAULT_FIVE_DAYS.map((arr) => [...arr]);
@@ -3961,19 +3963,30 @@
       const reader = new FileReader();
       reader.onload = (evt) => {
         try {
-          const parsed = JSON.parse(evt.target.result);
-          if (parsed && typeof parsed === 'object') {
+          const cleanText = String(evt.target.result || '').replace(/^\uFEFF/, '').trim();
+          let parsed = JSON.parse(cleanText);
+          if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) {
+            if (parsed.state && typeof parsed.state === 'object' && !Array.isArray(parsed.state)) {
+              parsed = parsed.state;
+            } else if (parsed.data && typeof parsed.data === 'object' && !Array.isArray(parsed.data)) {
+              parsed = parsed.data;
+            }
+
             state = { ...state, ...parsed };
-            loadState();
+            loadState(true);
             saveState();
             renderSchedule(selectedDateStr);
             closeModal('menuModal');
+            haptic('success');
+            alert('✅ Дані успішно відновлено з резервної копії!');
+          } else {
+            alert('Некоректний формат резервної копії.');
           }
         } catch (err) {
-          alert('Некоректний файл резервної копії.');
+          alert('Некоректний файл резервної копії: ' + (err && err.message ? err.message : 'помилка JSON'));
         }
       };
-      reader.readAsText(file);
+      reader.readAsText(file, 'UTF-8');
       e.target.value = '';
     }
 
