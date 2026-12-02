@@ -31,6 +31,16 @@
       --selected-bg: #fef9c3;
       --weekend-bg: #eef2f7;
 
+      /* Non-current month subtle distinct tint */
+      --other-month-surface: #f4f1ea;
+      --other-month-weekend: #eae4d7;
+      --other-month-thead: #e7e0d2;
+      --other-month-nav: #f3ede0;
+
+      /* Highlighted shift column */
+      --col-highlight-bg: rgba(37, 99, 235, 0.08);
+      --col-highlight-hdr: rgba(37, 99, 235, 0.16);
+
       --s1-bg: #e0f2fe;
       --s1-text: #0369a1;
 
@@ -49,8 +59,6 @@
       --top-bar-h: 54px;
       --thead-h: 42px;
       --bottom-bar-h: 58px;
-      --app-w: 560px;
-      --side: max(0px, calc((100vw - var(--app-w)) / 2));
       --grid-cols: 78px repeat(5, 1fr);
     }
 
@@ -76,6 +84,16 @@
       --selected-bg: #3b3324;
       --weekend-bg: #262c38;
 
+      /* Non-current month subtle distinct tint (dark) */
+      --other-month-surface: #25222d;
+      --other-month-weekend: #2d2937;
+      --other-month-thead: #2f2a3b;
+      --other-month-nav: #2a2535;
+
+      /* Highlighted shift column (dark) */
+      --col-highlight-bg: rgba(96, 165, 250, 0.12);
+      --col-highlight-hdr: rgba(96, 165, 250, 0.22);
+
       --s1-bg: rgba(56, 189, 248, 0.16);
       --s1-text: #7dd3fc;
 
@@ -92,6 +110,27 @@
       --soff-text: #64748b;
     }
 
+    /* Non-current month distinct visual tone */
+    body.other-month .schedule-scroll {
+      background: var(--other-month-surface);
+    }
+
+    body.other-month .day-row {
+      background: var(--other-month-surface);
+    }
+
+    body.other-month .day-row.weekend {
+      background: var(--other-month-weekend);
+    }
+
+    body.other-month .grid-header {
+      background: var(--other-month-thead);
+    }
+
+    body.other-month .bottom-nav {
+      background: var(--other-month-nav);
+    }
+
     * {
       box-sizing: border-box;
       -webkit-tap-highlight-color: transparent;
@@ -103,7 +142,7 @@
     html, body {
       height: 100%;
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Arial, sans-serif;
-      background: var(--bg);
+      background: var(--header-bg);
       color: var(--text);
       overflow: hidden;
     }
@@ -117,8 +156,8 @@
     .app-header {
       position: fixed;
       top: 0;
-      left: var(--side);
-      right: var(--side);
+      left: 0;
+      right: 0;
       height: calc(var(--top-bar-h) + env(safe-area-inset-top));
       padding-top: env(safe-area-inset-top);
       background: var(--header-bg);
@@ -135,7 +174,8 @@
     .app-brand {
       display: flex;
       align-items: center;
-      gap: 10px;
+      gap: 9px;
+      min-width: 0;
     }
 
     .app-logo {
@@ -151,16 +191,42 @@
       flex-shrink: 0;
     }
 
+    .app-title-wrap {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+
     .app-title {
-      font-size: 18px;
+      font-size: 17px;
       font-weight: 700;
       letter-spacing: 0.1px;
+      line-height: 1.15;
+    }
+
+    .view-month-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text-muted);
+      line-height: 1.15;
+    }
+
+    body.other-month .view-month-pill {
+      color: #b45309;
+    }
+
+    body.dark.other-month .view-month-pill {
+      color: #fbbf24;
     }
 
     .header-actions {
       display: flex;
       align-items: center;
       gap: 7px;
+      flex-shrink: 0;
     }
 
     .hdr-btn {
@@ -208,12 +274,12 @@
       justify-content: center;
     }
 
-    /* Fixed 6-Column Header Bar */
+    /* Fixed Table Header Bar */
     .grid-header {
       position: fixed;
       top: calc(var(--top-bar-h) + env(safe-area-inset-top));
-      left: var(--side);
-      right: var(--side);
+      left: 0;
+      right: 0;
       height: var(--thead-h);
       background: var(--thead-bg);
       color: var(--thead-text);
@@ -225,6 +291,7 @@
       font-weight: 700;
       font-size: 15px;
       text-align: center;
+      transition: background 0.18s ease;
     }
 
     .grid-header > div {
@@ -245,11 +312,19 @@
     .shift-col-hdr {
       cursor: pointer;
       user-select: none;
-      transition: background 0.12s;
+      transition: background 0.14s ease, box-shadow 0.14s ease;
+      touch-action: manipulation;
     }
 
-    .shift-col-hdr:active {
-      background: var(--today-bg);
+    .shift-col-hdr.col-highlighted {
+      background: var(--col-highlight-hdr);
+      box-shadow: inset 0 -2px 0 #2563eb;
+      color: #1d4ed8;
+    }
+
+    body.dark .shift-col-hdr.col-highlighted {
+      color: #93c5fd;
+      box-shadow: inset 0 -2px 0 #60a5fa;
     }
 
     .shift-col-sub {
@@ -277,13 +352,14 @@
       position: fixed;
       top: calc(var(--top-bar-h) + var(--thead-h) + env(safe-area-inset-top));
       bottom: calc(var(--bottom-bar-h) + env(safe-area-inset-bottom));
-      left: var(--side);
-      right: var(--side);
+      left: 0;
+      right: 0;
       overflow-y: auto;
       -webkit-overflow-scrolling: touch;
       background: var(--surface);
       scroll-padding-top: 8px;
       scroll-padding-bottom: 12px;
+      transition: background 0.18s ease;
     }
 
     .day-row {
@@ -328,7 +404,11 @@
     }
 
     .date-cell, .shift-cell {
-      transition: transform 0.12s ease, opacity 0.12s ease;
+      transition: transform 0.12s ease, opacity 0.12s ease, background 0.12s ease;
+    }
+
+    .shift-cell.col-highlighted {
+      background: var(--col-highlight-bg);
     }
 
     .pressing {
@@ -449,22 +529,6 @@
       color: var(--soff-text);
     }
 
-    .s-v {
-      background: #fee2e2;
-      color: #dc2626;
-    }
-
-    body.dark .s-v {
-      background: rgba(239, 68, 68, 0.22);
-      color: #fca5a5;
-    }
-
-    @media (min-width: 600px) {
-      .app-header, .grid-header, .schedule-scroll, .bottom-nav {
-        box-shadow: 0 0 0 1px var(--border);
-      }
-    }
-
     .s-d {
       background: #fee2e2;
       color: #dc2626;
@@ -474,8 +538,6 @@
       background: rgba(239, 68, 68, 0.22);
       color: #fca5a5;
     }
-
-
 
     .tag-note {
       width: 6px;
@@ -487,75 +549,76 @@
       right: 4px;
     }
 
-    /* Bottom 1-Row Navigation Bar (Only <<, Month.Year, >>) */
+    /* Bottom 1-Row Navigation Bar (Centered "Сьогодні" button without << / >> arrows) */
     .bottom-nav {
       position: fixed;
       bottom: 0;
-      left: var(--side);
-      right: var(--side);
+      left: 0;
+      right: 0;
       height: calc(var(--bottom-bar-h) + env(safe-area-inset-bottom));
       padding-bottom: env(safe-area-inset-bottom);
       background: var(--header-bg);
       border-top: 1px solid var(--border);
-      border-bottom: none;
       display: flex;
       align-items: center;
-      justify-content: space-between;
-      padding-left: 12px;
-      padding-right: 12px;
+      justify-content: center;
+      padding-left: 14px;
+      padding-right: 14px;
       gap: 10px;
       z-index: 40;
-      box-shadow: none;
+      transition: background 0.18s ease;
     }
 
-    .nav-btn {
-      height: 40px;
-      min-width: 58px;
-      padding: 0 14px;
-      border-radius: 10px;
+    .nav-center {
+      width: 100%;
+      max-width: 420px;
+      height: 42px;
+      border-radius: 12px;
       border: 1px solid var(--border);
       background: var(--surface-2);
       color: var(--text);
       font-size: 16px;
       font-weight: 800;
+      letter-spacing: 0.3px;
       cursor: pointer;
       display: flex;
       align-items: center;
       justify-content: center;
+      gap: 8px;
+      outline: none;
+      -webkit-appearance: none;
+      appearance: none;
       user-select: none;
-      outline: none;
-      -webkit-appearance: none;
-      appearance: none;
+      touch-action: manipulation;
+      transition: transform 0.12s ease, background 0.14s ease, border-color 0.14s ease;
     }
 
-    .nav-btn:active {
-      background: var(--surface);
-      transform: scale(0.96);
-    }
-
-    .nav-center {
-      flex: 1;
-      height: 40px;
-      border-radius: 10px;
-      border: 1px solid var(--border);
-      background: var(--surface-2);
-      color: var(--text);
-      font-size: 17px;
-      font-weight: 800;
-      letter-spacing: 0.5px;
-      cursor: pointer;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 6px;
-      outline: none;
-      -webkit-appearance: none;
-      appearance: none;
+    body.other-month .nav-center {
+      border-color: #d97706;
+      background: rgba(245, 158, 11, 0.12);
     }
 
     .nav-center:active {
+      transform: scale(0.97);
+    }
+
+    .nav-center-sub {
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--text-muted);
+      padding: 2px 7px;
+      border-radius: 6px;
       background: var(--surface);
-      transform: scale(0.98);
+      border: 1px solid var(--border);
+    }
+
+    body.other-month .nav-center-sub {
+      color: #b45309;
+      border-color: rgba(217, 119, 6, 0.45);
+    }
+
+    body.dark.other-month .nav-center-sub {
+      color: #fbbf24;
     }
 
     /* Modals */
@@ -706,6 +769,7 @@
 
     input[type="text"],
     input[type="date"],
+    input[type="time"],
     input[type="number"],
     textarea,
     select {
@@ -873,11 +937,100 @@
       cursor: pointer;
     }
 
+    /* Interactive Mini Calendar Picker */
+    .cal-picker-hdr {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .cal-picker-title {
+      font-size: 15px;
+      font-weight: 800;
+      text-align: center;
+      flex: 1;
+    }
+
+    .cal-picker-grid {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 4px;
+      text-align: center;
+    }
+
+    .cal-picker-dow {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text-muted);
+      padding: 4px 0;
+    }
+
+    .cal-picker-dow.wknd {
+      color: #ef4444;
+    }
+
+    .cal-picker-day {
+      height: 38px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      font-size: 13.5px;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+    }
+
+    .cal-picker-day.empty {
+      border: none;
+      background: transparent;
+      cursor: default;
+    }
+
+    .cal-picker-day.wknd {
+      color: #ef4444;
+    }
+
+    body.dark .cal-picker-day.wknd {
+      color: #f87171;
+    }
+
+    .cal-picker-day.is-today {
+      border-color: var(--today-border);
+      background: var(--today-bg);
+      color: var(--today-border);
+    }
+
+    .cal-picker-day.is-selected {
+      background: #2563eb;
+      color: #ffffff;
+      border-color: #1d4ed8;
+    }
+
+    .cal-picker-dot {
+      width: 4px;
+      height: 4px;
+      border-radius: 50%;
+      background: #d97706;
+      position: absolute;
+      bottom: 3px;
+    }
+
+    .cal-picker-day.is-selected .cal-picker-dot {
+      background: #fde047;
+    }
+
+    /* Update Available Banner */
     .update-banner {
       position: fixed;
       top: calc(var(--top-bar-h) + env(safe-area-inset-top) + 6px);
-      left: calc(var(--side) + 10px);
-      right: calc(var(--side) + 10px);
+      left: 10px;
+      right: 10px;
       background: #1d4ed8;
       color: #ffffff;
       border-radius: 12px;
@@ -987,10 +1140,13 @@
   <header class="app-header">
     <div class="app-brand">
       <div class="app-logo">📅</div>
-      <div class="app-title">Графік змін</div>
+      <div class="app-title-wrap">
+        <div class="app-title">Графік змін</div>
+        <div id="viewMonthLabel" class="view-month-pill">Січень 2026</div>
+      </div>
     </div>
     <div class="header-actions">
-      <button id="examAlertBtn" class="hdr-btn icon-only" style="display:none;" title="Найближчі екзамени" onclick="haptic('light'); openExamAlertsModal()">
+      <button id="examAlertBtn" class="hdr-btn icon-only" style="display:none;" title="Найближчі події та екзамени" onclick="haptic('light'); openExamAlertsModal()">
         🔔<span id="examAlertCount" class="alert-badge">0</span>
       </button>
       <button id="headerInstallBtn" class="hdr-btn" style="display:none;" onclick="haptic('light'); triggerInstall()">📲</button>
@@ -999,18 +1155,45 @@
     </div>
   </header>
 
-  <!-- Fixed Table Header (6 or 7 columns) -->
+  <!-- Fixed Table Header -->
   <div id="gridHeader" class="grid-header" role="row"></div>
 
-  <!-- Scrollable Schedule Table -->
+  <!-- Scrollable Schedule Table (Swipe Left/Right to change month) -->
   <main id="scheduleScroll" class="schedule-scroll"></main>
 
-  <!-- Bottom 1-Row Navigation Bar (Only <<, Month.Year, >>) -->
+  <!-- Bottom 1-Row Navigation Bar ("Сьогодні" — tap to jump today, double-tap or long-press for calendar) -->
   <nav class="bottom-nav" aria-label="Навігація по місяцях">
-    <button class="nav-btn" title="Попередній місяць" onclick="haptic('light'); shiftMonth(-1)">&lt;&lt;</button>
-    <button id="monthYearBtn" class="nav-center" title="Повернутися на сьогодні" onclick="haptic('medium'); goToday()">01.2026</button>
-    <button class="nav-btn" title="Наступний місяць" onclick="haptic('light'); shiftMonth(1)">&gt;&gt;</button>
+    <button id="monthYearBtn" class="nav-center" title="Тап — Сьогодні; подвійний тап або утримання — Календар">
+      <span>Сьогодні</span>
+      <span id="navPeriodBadge" class="nav-center-sub">01.2026</span>
+    </button>
   </nav>
+
+  <!-- Calendar Jump Modal -->
+  <div id="calendarJumpModal" class="modal-backdrop" onclick="backdropClose(event, 'calendarJumpModal')">
+    <div class="modal-card">
+      <div class="modal-header">
+        <span>📅 Перехід до дати</span>
+        <button class="modal-close" onclick="haptic('light'); closeModal('calendarJumpModal')">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div class="cal-picker-hdr">
+          <button class="btn" style="padding:7px 12px;" onclick="haptic('light'); shiftCalendarPickerMonth(-1)">◀</button>
+          <div id="calPickerTitle" class="cal-picker-title">Січень 2026</div>
+          <button class="btn" style="padding:7px 12px;" onclick="haptic('light'); shiftCalendarPickerMonth(1)">▶</button>
+        </div>
+        <div id="calPickerGrid" class="cal-picker-grid"></div>
+        <div style="display:flex;gap:8px;align-items:center;margin-top:4px;">
+          <input id="calExactDateInput" type="date" onchange="onExactDateInputChange(this.value)" />
+          <button class="btn btn-primary" style="white-space:nowrap;" onclick="haptic('success'); jumpFromExactInput()">Перейти</button>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn" onclick="haptic('medium'); closeModal('calendarJumpModal'); goToday()">На сьогодні</button>
+        <button class="btn" onclick="haptic('light'); closeModal('calendarJumpModal')">Закрити</button>
+      </div>
+    </div>
+  </div>
 
   <!-- Onboarding / Quick Tour Modal -->
   <div id="tourModal" class="modal-backdrop" style="align-items:center;">
@@ -1044,8 +1227,12 @@
           <span>›</span>
         </button>
         <button id="menuExamBtn" class="menu-item" style="display:none;" onclick="haptic('light'); closeModal('menuModal'); openExamAlertsModal();">
-          <span>🔔 Найближчі екзамени</span>
+          <span>🔔 Найближчі події та екзамени</span>
           <span id="menuExamCount">0</span>
+        </button>
+        <button class="menu-item" onclick="haptic('light'); closeModal('menuModal'); openNotificationsModal();">
+          <span>⏰ Налаштування сповіщень</span>
+          <span id="menuNotifStatus" style="font-size:12px;color:var(--text-muted);">Вимк.</span>
         </button>
         <button class="menu-item" onclick="haptic('light'); closeModal('menuModal'); openPatternModal();">
           <span>⚙️ Налаштування змін</span>
@@ -1053,10 +1240,6 @@
         </button>
         <button class="menu-item" onclick="haptic('light'); closeModal('menuModal'); openBirthdaysModal();">
           <span>🎂 Дні народження</span>
-          <span>›</span>
-        </button>
-        <button class="menu-item" onclick="haptic('light'); closeModal('menuModal'); openVacationsModal();">
-          <span>🏖 Відпустки</span>
           <span>›</span>
         </button>
         <button class="menu-item" onclick="haptic('light'); exportBackup()">
@@ -1069,9 +1252,72 @@
         </button>
         <input id="backupInput" type="file" accept=".json" style="display:none" onchange="importBackup(event)" />
         <div class="version-footer" style="display:flex;align-items:center;justify-content:center;gap:8px;padding-top:6px;">
-          <span>Версія додатку: <b id="updateCheckStatus">v1.8.6</b></span>
+          <span>Версія додатку: <b id="updateCheckStatus">v1.9.0</b></span>
           <button type="button" title="Оновити сторінку / перевірити оновлення" onclick="haptic('light'); forceRefreshApp()" style="width:28px;height:28px;border-radius:50%;border:1px solid var(--border);background:var(--surface-2);color:var(--text);display:inline-flex;align-items:center;justify-content:center;cursor:pointer;font-size:14px;line-height:1;">↻</button>
         </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Notifications Settings Modal -->
+  <div id="notificationsModal" class="modal-backdrop" onclick="backdropClose(event, 'notificationsModal')">
+    <div class="modal-card">
+      <div class="modal-header">
+        <span>⏰ Сповіщення про події</span>
+        <button class="modal-close" onclick="haptic('light'); closeModal('notificationsModal')">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div class="shift-seq-card" style="border-color:#2563eb;">
+          <label class="toggle-row">
+            <span style="font-size:14px;font-weight:700;">🔔 Увімкнути системні сповіщення</span>
+            <input id="cfgNotifEnabled" type="checkbox" onchange="haptic('light'); onToggleNotifEnabled()" />
+          </label>
+          <div id="notifPermStatus" style="font-size:12px;color:var(--text-muted);">Статус дозволу: перевірка...</div>
+        </div>
+
+        <div class="field-group">
+          <div class="field-label">За скільки днів нагадувати</div>
+          <div id="notifLeadChips" class="chip-grid">
+            <div class="chip" data-days="0" onclick="haptic('light'); toggleLeadDay(0)">В день події</div>
+            <div class="chip" data-days="1" onclick="haptic('light'); toggleLeadDay(1)">За 1 день</div>
+            <div class="chip" data-days="2" onclick="haptic('light'); toggleLeadDay(2)">За 2 дні</div>
+            <div class="chip" data-days="3" onclick="haptic('light'); toggleLeadDay(3)">За 3 дні</div>
+            <div class="chip" data-days="7" onclick="haptic('light'); toggleLeadDay(7)">За 7 днів</div>
+          </div>
+        </div>
+
+        <div class="field-group">
+          <div class="field-label">Час нагадування</div>
+          <input id="cfgNotifTime" type="time" value="09:00" />
+        </div>
+
+        <div class="shift-seq-card">
+          <div class="field-label">Що нагадувати</div>
+          <label class="toggle-row" style="font-size:13.5px;">
+            <span>📝 Екзамени</span>
+            <input id="cfgNotifExams" type="checkbox" checked />
+          </label>
+          <label class="toggle-row" style="font-size:13.5px;">
+            <span>📌 Примітки / події на дату</span>
+            <input id="cfgNotifEvents" type="checkbox" checked />
+          </label>
+          <label class="toggle-row" style="font-size:13.5px;">
+            <span>🎂 Дні народження</span>
+            <input id="cfgNotifBdays" type="checkbox" checked />
+          </label>
+        </div>
+
+        <div class="hint-box">
+          <strong>Фонова доставка (навіть коли додаток закрито):</strong><br/>
+          Додаток використовує <b>Service Worker</b>, <b>Notification Triggers</b>, <b>Periodic Background Sync</b> та локальне планування, щоб сповіщення «піднімалися» навіть при згорнутому або закритому вікні PWA.<br/>
+          <em>Порада для Android:</em> у налаштуваннях телефону вимкніть обмеження фонової активності (енергозбереження) для встановленого додатку «Графік змін».
+        </div>
+
+        <button class="btn" onclick="haptic('medium'); sendTestNotification()">📣 Надіслати тестове сповіщення</button>
+      </div>
+      <div class="modal-footer">
+        <button class="btn" onclick="haptic('light'); closeModal('notificationsModal')">Скасувати</button>
+        <button class="btn btn-primary" onclick="haptic('success'); saveNotificationSettings()">Зберегти</button>
       </div>
     </div>
   </div>
@@ -1096,11 +1342,11 @@
     </div>
   </div>
 
-  <!-- Upcoming Exams Modal -->
+  <!-- Upcoming Exams & Events Modal -->
   <div id="examAlertsModal" class="modal-backdrop" onclick="backdropClose(event, 'examAlertsModal')">
     <div class="modal-card">
       <div class="modal-header">
-        <span>🔔 Найближчі екзамени</span>
+        <span>🔔 Найближчі події та екзамени</span>
         <button class="modal-close" onclick="haptic('light'); closeModal('examAlertsModal')">&times;</button>
       </div>
       <div class="modal-body">
@@ -1139,7 +1385,7 @@
     </div>
   </div>
 
-  <!-- Cell Edit Modal (Long-press on shift cell) -->
+  <!-- Cell Edit Modal (Long-press / double-tap on shift cell) -->
   <div id="cellModal" class="modal-backdrop" onclick="backdropClose(event, 'cellModal')">
     <div class="modal-card">
       <div class="modal-header">
@@ -1172,7 +1418,7 @@
     </div>
   </div>
 
-  <!-- Day Modal (Long-press on date cell: Exams, Holidays, Birthdays, Events) -->
+  <!-- Day Modal (Long-press / double-tap on date cell: Exams, Holidays, Birthdays, Events) -->
   <div id="dayModal" class="modal-backdrop" onclick="backdropClose(event, 'dayModal')">
     <div class="modal-card">
       <div class="modal-header">
@@ -1285,45 +1531,6 @@
     </div>
   </div>
 
-  <!-- Vacations Modal -->
-  <div id="vacationsModal" class="modal-backdrop" onclick="backdropClose(event, 'vacationsModal')">
-    <div class="modal-card">
-      <div class="modal-header">
-        <span>🏖 Відпустки</span>
-        <button class="modal-close" onclick="haptic('light'); closeModal('vacationsModal')">&times;</button>
-      </div>
-      <div class="modal-body">
-        <div class="shift-seq-card">
-          <div class="field-label">➕ Додати відпустку</div>
-          <div class="field-group">
-            <div class="field-label">Зміна</div>
-            <select id="vacShift"></select>
-          </div>
-          <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;">
-            <div class="field-group">
-              <div class="field-label">Початок</div>
-              <input id="vacFrom" type="date" onchange="onVacFromChange()" />
-            </div>
-            <div class="field-group">
-              <div class="field-label">Кінець</div>
-              <input id="vacTo" type="date" onchange="onVacToChange()" />
-            </div>
-          </div>
-          <div class="field-group">
-            <div class="field-label">Кількість днів (кінець порахується сам)</div>
-            <input id="vacDays" type="number" min="1" max="366" inputmode="numeric" placeholder="Наприклад: 14" oninput="onVacDaysChange()" />
-          </div>
-          <button class="btn btn-primary" onclick="haptic('success'); addVacation()">Додати відпустку</button>
-        </div>
-        <div class="field-label" id="vacCountLabel">Відпусток: 0</div>
-        <div id="vacList" style="display:flex;flex-direction:column;gap:5px;max-height:240px;overflow-y:auto;"></div>
-      </div>
-      <div class="modal-footer">
-        <button class="btn" onclick="haptic('light'); closeModal('vacationsModal')">Закрити</button>
-      </div>
-    </div>
-  </div>
-
   <!-- Birthdays Modal -->
   <div id="birthdaysModal" class="modal-backdrop" onclick="backdropClose(event, 'birthdaysModal')">
     <div class="modal-card">
@@ -1371,10 +1578,15 @@
   </div>
 
   <script>
-    const APP_VERSION = 'v1.8.6';
+    const APP_VERSION = 'v1.9.0';
+    const APP_BUILD = 190;
     const SHIFTS = ['А', 'Б', 'В', 'Г', 'Д'];
     const EXAM_TYPES = ['ОП', 'ПБ', 'ПТЕ', 'НПАОП', 'РБ', 'ПНЯРБ'];
     const DOW_UA = ['Нд', 'Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб'];
+    const MONTHS_UA = [
+      'Січень', 'Лютий', 'Березень', 'Квітень', 'Травень', 'Червень',
+      'Липень', 'Серпень', 'Вересень', 'Жовтень', 'Листопад', 'Грудень'
+    ];
 
     const MASTER_CYCLE = ['1','1','1','-','-','3','3','3','-','-','2','2','2','-','-'];
 
@@ -1386,9 +1598,10 @@
       ['2', '2', '-', '-', '1']  // Д
     ];
 
-    const APP_BUILD = 186;
     const DEFAULT_CUSTOM_WEEK = ['-', 'Р', 'Р', 'Р', 'Р', 'Р', '-'];
     const STORAGE_KEY = 'shift_schedule_pwa_v6';
+    const NOTIF_DB_NAME = 'shift_schedule_notif_db';
+    const NOTIF_STORE_NAME = 'settings_store';
 
     let state = {
       theme: 'light',
@@ -1396,15 +1609,24 @@
       anchorDate: '2026-01-01',
       fiveDays: DEFAULT_FIVE_DAYS.map((arr) => [...arr]),
       shiftNotes: ['', '', '', '', '', ''],
+      highlightedCol: null,
       customCol: {
         enabled: false,
         title: 'Я',
         week: [...DEFAULT_CUSTOM_WEEK]
       },
+      notifications: {
+        enabled: false,
+        leadDays: [1, 0],
+        time: '09:00',
+        includeExams: true,
+        includeEvents: true,
+        includeBirthdays: true,
+        sentLog: {}
+      },
       cells: {},      // "YYYY-MM-DD_0..5": { override, extraD, note }
       exams: {},      // "YYYY-MM-DD": [ "ОП", "ПБ" ]
       events: {},     // "YYYY-MM-DD": [ "Текст події" ]
-      vacations: [],  // [ { id, shift: 0..5, from: "YYYY-MM-DD", to: "YYYY-MM-DD" } ]
       birthdays: []   // [ { mmdd: "05-14", name: "...", position: "...", shift: "А" } ]
     };
 
@@ -1414,6 +1636,9 @@
     let viewYear = today.getFullYear();
     let viewMonth = today.getMonth();
     let selectedDateStr = toISODate(today);
+
+    let calPickerYear = today.getFullYear();
+    let calPickerMonth = today.getMonth();
 
     let editingShiftIdx = 0;
     let editingCellKey = null;
@@ -1428,7 +1653,33 @@
         if (type === 'light') navigator.vibrate(12);
         else if (type === 'medium') navigator.vibrate(25);
         else if (type === 'long') navigator.vibrate(35);
+        else if (type === 'swipe') navigator.vibrate([18, 25, 22]);
         else if (type === 'success') navigator.vibrate([15, 30, 15]);
+      } catch (e) {}
+    }
+
+    // --- IndexedDB Sync for Service Worker Background Notifications ---
+    function syncStateToIndexedDB() {
+      if (!('indexedDB' in window)) return;
+      try {
+        const req = indexedDB.open(NOTIF_DB_NAME, 1);
+        req.onupgradeneeded = (e) => {
+          const db = e.target.result;
+          if (!db.objectStoreNames.contains(NOTIF_STORE_NAME)) {
+            db.createObjectStore(NOTIF_STORE_NAME);
+          }
+        };
+        req.onsuccess = (e) => {
+          const db = e.target.result;
+          const tx = db.transaction(NOTIF_STORE_NAME, 'readwrite');
+          tx.objectStore(NOTIF_STORE_NAME).put({
+            notifications: state.notifications,
+            exams: state.exams,
+            events: state.events,
+            birthdays: state.birthdays,
+            updatedAt: Date.now()
+          }, 'payload');
+        };
       } catch (e) {}
     }
 
@@ -1526,15 +1777,6 @@
       }
     }
 
-    function manualCheckForUpdates() {
-      if ('serviceWorker' in navigator) {
-        navigator.serviceWorker.getRegistration().then((reg) => {
-          if (reg) reg.update().catch(() => {});
-        });
-      }
-      checkRemoteVersion(true);
-    }
-
     function forceRefreshApp() {
       const statusEl = document.getElementById('updateCheckStatus');
       if (statusEl) statusEl.textContent = '...';
@@ -1552,9 +1794,31 @@
       }
     }
 
+    async function registerPeriodicNotificationSync(reg) {
+      if (!reg) return;
+      try {
+        if ('periodicSync' in reg) {
+          const perm = await navigator.permissions.query({ name: 'periodic-background-sync' });
+          if (perm.state === 'granted') {
+            await reg.periodicSync.register('check-schedule-notifications', {
+              minInterval: 60 * 60 * 1000 // 1 hour
+            });
+          }
+        }
+      } catch (e) {}
+      try {
+        if ('sync' in reg) {
+          await reg.sync.register('sync-schedule-notifications');
+        }
+      } catch (e) {}
+    }
+
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', () => {
         navigator.serviceWorker.register('./sw.js').then((reg) => {
+          registerPeriodicNotificationSync(reg);
+          scheduleAllNotifications();
+
           if (reg.waiting) {
             waitingSW = reg.waiting;
             showUpdateBanner();
@@ -1583,30 +1847,33 @@
     }
 
     document.addEventListener('visibilitychange', () => {
-      if (document.visibilityState === 'visible') checkRemoteVersion(false);
+      if (document.visibilityState === 'visible') {
+        checkRemoteVersion(false);
+        evaluateAndFireDueNotifications();
+      }
     });
 
     // --- Onboarding Tour ---
     const TOUR_STEPS = [
       {
         icon: '👆',
-        title: '1. Виділення рядка дня',
-        desc: 'Коротке натискання на будь-яку дату або клітинку зміни виділяє рядок, щоб зручно звіряти графік.'
+        title: '1. Виділення рядка та колонки',
+        desc: 'Короткий тап по даті або клітинці виділяє рядок дня. Короткий тап по назві зміни (А, Б, В, Г, Д) виділяє всю колонку зміни, а подвійний тап або утримання відкриває примітку зміни.'
       },
       {
         icon: '✌️',
         title: '2. Подвійний тап або утримання',
-        desc: 'Зробіть подвійний тап або утримайте палець на даті, щоб додати примітку чи екзамен. На клітинці зміни — щоб змінити номер зміни або поставити позначку «Д».'
+        desc: 'Зробіть подвійний тап або утримайте палець на даті, щоб додати подію чи екзамен. На клітинці зміни — щоб змінити номер зміни або поставити позначку «Д».'
       },
       {
-        icon: '📋',
-        title: '3. Свій власний графік',
-        desc: 'У «Меню → Налаштування порядку змін та графіка» можна увімкнути додаткову колонку після зміни Д (за замовчуванням Пн–Пт позначені літерою «Р») і налаштувати під себе.'
+        icon: '↔️',
+        title: '3. Свайп місяців та кнопка «Сьогодні»',
+        desc: 'Гортайте графік вліво або вправо, щоб перемикати місяці (інший місяць виділяється окремим відтінком). Кнопка «Сьогодні» внизу повертає на поточний день, а подвійний тап чи утримання відкриває календар.'
       },
       {
-        icon: '📅',
-        title: '4. Швидка навігація',
-        desc: 'Кнопки «<<» та «>>» внизу перемикають місяці, а натискання на дату по центру повертає на сьогоднішній день.'
+        icon: '🔔',
+        title: '4. Надійні сповіщення',
+        desc: 'У «Меню → Налаштування сповіщень» задайте, за скільки днів нагадувати про екзамени, події та дні народження — нагадування працюють навіть при закритому додатку.'
       }
     ];
 
@@ -1729,11 +1996,31 @@
       while (state.shiftNotes.length < 6) {
         state.shiftNotes.push('');
       }
+      if (state.highlightedCol !== null && (typeof state.highlightedCol !== 'number' || state.highlightedCol < 0 || state.highlightedCol > 5)) {
+        state.highlightedCol = null;
+      }
       if (!state.customCol || typeof state.customCol !== 'object') {
         state.customCol = { enabled: false, title: 'Я', week: [...DEFAULT_CUSTOM_WEEK] };
       }
       if (!Array.isArray(state.customCol.week) || state.customCol.week.length !== 7) {
         state.customCol.week = [...DEFAULT_CUSTOM_WEEK];
+      }
+      if (!state.notifications || typeof state.notifications !== 'object') {
+        state.notifications = {
+          enabled: false,
+          leadDays: [1, 0],
+          time: '09:00',
+          includeExams: true,
+          includeEvents: true,
+          includeBirthdays: true,
+          sentLog: {}
+        };
+      }
+      if (!Array.isArray(state.notifications.leadDays)) {
+        state.notifications.leadDays = [1, 0];
+      }
+      if (!state.notifications.sentLog || typeof state.notifications.sentLog !== 'object') {
+        state.notifications.sentLog = {};
       }
       if (!state.cells || typeof state.cells !== 'object' || Array.isArray(state.cells)) {
         state.cells = {};
@@ -1747,13 +2034,6 @@
       if (!Array.isArray(state.birthdays)) {
         state.birthdays = [];
       }
-      if (!Array.isArray(state.vacations)) {
-        state.vacations = [];
-      }
-      state.vacations = state.vacations.filter((v) =>
-        v && Number.isInteger(v.shift) && v.shift >= 0 && v.shift <= 5 &&
-        typeof v.from === 'string' && typeof v.to === 'string'
-      );
 
       Object.keys(state.cells).forEach((k) => {
         const c = state.cells[k];
@@ -1773,12 +2053,16 @@
       applyTheme();
       applyCustomColLayout();
       updateInstallVisibility();
+      updateNotifMenuStatus();
+      syncStateToIndexedDB();
     }
 
     function saveState() {
       try {
         localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
       } catch (e) {}
+      syncStateToIndexedDB();
+      scheduleAllNotifications();
     }
 
     function applyTheme() {
@@ -1786,8 +2070,17 @@
       document.body.classList.toggle('dark', isDark);
       const btn = document.getElementById('themeHeaderBtn');
       if (btn) btn.textContent = isDark ? '☀️' : '🌙';
+      updateMetaThemeColor();
+    }
+
+    function updateMetaThemeColor() {
+      const isDark = state.theme === 'dark';
+      const isOtherMonth = viewYear !== today.getFullYear() || viewMonth !== today.getMonth();
       const metaTheme = document.getElementById('metaThemeColor');
-      if (metaTheme) metaTheme.setAttribute('content', isDark ? '#232834' : '#ffffff');
+      if (metaTheme) {
+        if (isDark) metaTheme.setAttribute('content', isOtherMonth ? '#2a2535' : '#232834');
+        else metaTheme.setAttribute('content', isOtherMonth ? '#f3ede0' : '#ffffff');
+      }
     }
 
     function applyCustomColLayout() {
@@ -1868,40 +2161,324 @@
       return fullCycle[idx] || '-';
     }
 
-    function isOnVacation(iso, sIdx) {
-      const list = state.vacations || [];
-      for (let i = 0; i < list.length; i++) {
-        const v = list[i];
-        if (v.shift === sIdx && iso >= v.from && iso <= v.to) return true;
-      }
-      return false;
-    }
-
     function getColumnLabel(sIdx) {
       if (sIdx < 5) return 'Зміна ' + SHIFTS[sIdx];
       const title = (state.customCol && state.customCol.title) ? state.customCol.title.trim() : 'Я';
       return 'Свій графік (' + (title || 'Я') + ')';
     }
 
-    // --- Exam Alerts Scanner (Show ONLY when exams exist within 14 days) ---
-    function getUpcomingExamAlerts() {
+    // --- Reliable Event Notifications (Foreground + Service Worker + Triggers) ---
+    let tempNotifLeadDays = [1, 0];
+
+    function updateNotifMenuStatus() {
+      const el = document.getElementById('menuNotifStatus');
+      if (!el) return;
+      if (state.notifications && state.notifications.enabled && ('Notification' in window) && Notification.permission === 'granted') {
+        const days = [...(state.notifications.leadDays || [])].sort((a, b) => b - a);
+        const daysTxt = days.length ? days.map((d) => (d === 0 ? '0д' : `${d}д`)).join(',') : 'в день';
+        el.textContent = `Увімк. (${daysTxt} о ${state.notifications.time || '09:00'})`;
+        el.style.color = '#16a34a';
+      } else {
+        el.textContent = 'Вимк.';
+        el.style.color = 'var(--text-muted)';
+      }
+    }
+
+    function openNotificationsModal() {
+      const cfg = state.notifications;
+      document.getElementById('cfgNotifEnabled').checked = Boolean(cfg.enabled);
+      document.getElementById('cfgNotifTime').value = cfg.time || '09:00';
+      document.getElementById('cfgNotifExams').checked = cfg.includeExams !== false;
+      document.getElementById('cfgNotifEvents').checked = cfg.includeEvents !== false;
+      document.getElementById('cfgNotifBdays').checked = cfg.includeBirthdays !== false;
+      tempNotifLeadDays = [...(cfg.leadDays || [1, 0])];
+      syncNotifChipsUI();
+      updateNotifPermissionLabel();
+      openModal('notificationsModal');
+    }
+
+    function updateNotifPermissionLabel() {
+      const el = document.getElementById('notifPermStatus');
+      if (!el) return;
+      if (!('Notification' in window)) {
+        el.textContent = '⚠️ Ваш браузер не підтримує системні сповіщення.';
+        return;
+      }
+      const p = Notification.permission;
+      if (p === 'granted') el.textContent = '✅ Дозвіл надано (фонові сповіщення активні)';
+      else if (p === 'denied') el.textContent = '⛔ Дозвіл заблоковано в налаштуваннях браузера/телефону';
+      else el.textContent = 'ℹ️ Дозвіл ще не надано (увімкніть перемикач вище)';
+    }
+
+    async function onToggleNotifEnabled() {
+      const chk = document.getElementById('cfgNotifEnabled');
+      if (!chk.checked) return;
+      if (!('Notification' in window)) {
+        alert('Ваш браузер не підтримує системні сповіщення.');
+        chk.checked = false;
+        return;
+      }
+      if (Notification.permission !== 'granted') {
+        const res = await Notification.requestPermission();
+        updateNotifPermissionLabel();
+        if (res !== 'granted') {
+          chk.checked = false;
+          alert('Потрібно надати дозвіл на сповіщення у спливаючому вікні або налаштуваннях браузера.');
+        }
+      }
+    }
+
+    function syncNotifChipsUI() {
+      document.querySelectorAll('#notifLeadChips .chip').forEach((el) => {
+        const d = Number(el.dataset.days);
+        el.classList.toggle('active', tempNotifLeadDays.includes(d));
+      });
+    }
+
+    function toggleLeadDay(d) {
+      const idx = tempNotifLeadDays.indexOf(d);
+      if (idx >= 0) {
+        if (tempNotifLeadDays.length > 1) tempNotifLeadDays.splice(idx, 1);
+      } else {
+        tempNotifLeadDays.push(d);
+      }
+      syncNotifChipsUI();
+    }
+
+    async function saveNotificationSettings() {
+      const enabled = document.getElementById('cfgNotifEnabled').checked;
+      if (enabled && ('Notification' in window) && Notification.permission !== 'granted') {
+        const res = await Notification.requestPermission();
+        if (res !== 'granted') {
+          alert('Дозвіл на сповіщення не надано.');
+          return;
+        }
+      }
+
+      state.notifications.enabled = enabled;
+      state.notifications.leadDays = [...tempNotifLeadDays];
+      state.notifications.time = document.getElementById('cfgNotifTime').value || '09:00';
+      state.notifications.includeExams = document.getElementById('cfgNotifExams').checked;
+      state.notifications.includeEvents = document.getElementById('cfgNotifEvents').checked;
+      state.notifications.includeBirthdays = document.getElementById('cfgNotifBdays').checked;
+
+      saveState();
+      updateNotifMenuStatus();
+      closeModal('notificationsModal');
+      if (enabled) {
+        evaluateAndFireDueNotifications();
+      }
+    }
+
+    function buildScheduledNotificationItems() {
+      const cfg = state.notifications;
+      if (!cfg || !cfg.enabled) return [];
+      const [hh, mm] = (cfg.time || '09:00').split(':').map(Number);
+      const leadDaysList = Array.isArray(cfg.leadDays) && cfg.leadDays.length ? cfg.leadDays : [0];
+      const items = [];
+      const now = new Date();
+      const baseDay = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+
+      // Scan next 45 days
+      for (let offset = 0; offset <= 45; offset++) {
+        const targetDate = new Date(baseDay);
+        targetDate.setDate(baseDay.getDate() + offset);
+        const iso = toISODate(targetDate);
+        const mmdd = iso.slice(5);
+        const dispDate = formatDisplayDate(iso);
+
+        const dayLines = [];
+        if (cfg.includeExams !== false && Array.isArray(state.exams[iso]) && state.exams[iso].length) {
+          dayLines.push(`📝 Екзамен: ${state.exams[iso].join(', ')}`);
+        }
+        if (cfg.includeEvents !== false && Array.isArray(state.events[iso]) && state.events[iso].length) {
+          state.events[iso].forEach((ev) => dayLines.push(`📌 ${ev}`));
+        }
+        if (cfg.includeBirthdays !== false) {
+          const bdays = (state.birthdays || []).filter((b) => b && b.mmdd === mmdd);
+          bdays.forEach((b) => dayLines.push(`🎂 ДН: ${b.name}`));
+        }
+
+        if (!dayLines.length) continue;
+
+        leadDaysList.forEach((lead) => {
+          const fireDate = new Date(targetDate);
+          fireDate.setDate(targetDate.getDate() - Number(lead));
+          fireDate.setHours(hh || 9, mm || 0, 0, 0);
+
+          const leadLabel = lead === 0 ? 'Сьогодні' : (lead === 1 ? 'Завтра' : `Через ${lead} дн.`);
+          const tag = `sched_${iso}_lead_${lead}`;
+          items.push({
+            tag,
+            iso,
+            lead,
+            fireAt: fireDate.getTime(),
+            title: `📅 ${leadLabel} (${dispDate})`,
+            body: dayLines.join('\n')
+          });
+        });
+      }
+      return items;
+    }
+
+    async function showSystemNotification(title, body, tag, iso) {
+      if (!('Notification' in window) || Notification.permission !== 'granted') return;
+      const options = {
+        body,
+        tag,
+        icon: './icon-192.png',
+        badge: './icon-192.png',
+        vibrate: [200, 100, 200],
+        renotify: true,
+        requireInteraction: true,
+        data: { url: './index.html', iso: iso || '' }
+      };
+      try {
+        if ('serviceWorker' in navigator) {
+          const reg = await navigator.serviceWorker.ready;
+          if (reg && reg.showNotification) {
+            await reg.showNotification(title, options);
+            return;
+          }
+        }
+        new Notification(title, options);
+      } catch (e) {}
+    }
+
+    async function sendTestNotification() {
+      if (!('Notification' in window)) {
+        alert('Ваш браузер не підтримує сповіщення.');
+        return;
+      }
+      if (Notification.permission !== 'granted') {
+        const res = await Notification.requestPermission();
+        updateNotifPermissionLabel();
+        if (res !== 'granted') return;
+      }
+      await showSystemNotification(
+        '📅 Графік змін — Перевірка',
+        'Системні сповіщення працюють! Нагадування підніматимуться у вибраний час.',
+        'test_notif_' + Date.now(),
+        toISODate(today)
+      );
+    }
+
+    async function scheduleAllNotifications() {
+      const cfg = state.notifications;
+      if (!cfg || !cfg.enabled) return;
+      if (!('Notification' in window) || Notification.permission !== 'granted') return;
+
+      const items = buildScheduledNotificationItems();
+      const now = Date.now();
+
+      // 1. Tell Service Worker to schedule / check
+      if ('serviceWorker' in navigator && navigator.serviceWorker.controller) {
+        navigator.serviceWorker.controller.postMessage({
+          type: 'SCHEDULE_NOTIFICATIONS',
+          items
+        });
+      }
+
+      // 2. Use Notification Triggers API (TimestampTrigger) where supported (Android Chrome PWA)
+      if ('showTrigger' in Notification.prototype && 'TimestampTrigger' in window && 'serviceWorker' in navigator) {
+        try {
+          const reg = await navigator.serviceWorker.ready;
+          const existing = await reg.getNotifications({ includeTriggered: true });
+          for (const n of existing) {
+            if (n.tag && n.tag.startsWith('sched_')) n.close();
+          }
+          for (const item of items) {
+            if (item.fireAt > now && item.fireAt - now <= 14 * 86400000) {
+              await reg.showNotification(item.title, {
+                body: item.body,
+                tag: item.tag,
+                icon: './icon-192.png',
+                badge: './icon-192.png',
+                vibrate: [200, 100, 200],
+                showTrigger: new TimestampTrigger(item.fireAt),
+                data: { url: './index.html', iso: item.iso }
+              });
+            }
+          }
+        } catch (e) {}
+      }
+
+      evaluateAndFireDueNotifications();
+    }
+
+    async function evaluateAndFireDueNotifications() {
+      const cfg = state.notifications;
+      if (!cfg || !cfg.enabled) return;
+      if (!('Notification' in window) || Notification.permission !== 'granted') return;
+
+      const items = buildScheduledNotificationItems();
+      const now = Date.now();
+      let changed = false;
+
+      // Clean old sentLog entries (> 30 days)
+      Object.keys(cfg.sentLog || {}).forEach((k) => {
+        if (now - cfg.sentLog[k] > 30 * 86400000) {
+          delete cfg.sentLog[k];
+          changed = true;
+        }
+      });
+
+      for (const item of items) {
+        // Fire if due within the last 18 hours and not yet delivered
+        if (item.fireAt <= now && (now - item.fireAt) <= 18 * 3600 * 1000 && !cfg.sentLog[item.tag]) {
+          cfg.sentLog[item.tag] = now;
+          changed = true;
+          await showSystemNotification(item.title, item.body, item.tag, item.iso);
+        }
+      }
+
+      if (changed) {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch (e) {}
+        syncStateToIndexedDB();
+      }
+    }
+
+    setInterval(() => {
+      evaluateAndFireDueNotifications();
+    }, 60 * 1000);
+
+    // --- Upcoming Events & Exams Scanner ---
+    function getUpcomingAlerts() {
       const alerts = [];
+      const leadMax = Math.max(14, ...(state.notifications?.leadDays || [14]));
+
+      // Exams
       Object.entries(state.exams || {}).forEach(([iso, examList]) => {
         if (!Array.isArray(examList) || !examList.length) return;
         const examDate = parseISODate(iso);
         const daysLeft = diffDays(today, examDate);
-        if (daysLeft >= 0 && daysLeft <= 14) {
+        if (daysLeft >= 0 && daysLeft <= leadMax) {
           examList.forEach((examName) => {
-            alerts.push({ iso, examName, daysLeft });
+            alerts.push({ iso, label: `📝 ${examName}`, daysLeft });
           });
         }
       });
+
+      // Custom Date Events
+      Object.entries(state.events || {}).forEach(([iso, evList]) => {
+        if (!Array.isArray(evList) || !evList.length) return;
+        const evDate = parseISODate(iso);
+        const daysLeft = diffDays(today, evDate);
+        if (daysLeft >= 0 && daysLeft <= 7) {
+          evList.forEach((evText) => {
+            alerts.push({ iso, label: `📌 ${evText}`, daysLeft });
+          });
+        }
+      });
+
       alerts.sort((a, b) => a.daysLeft - b.daysLeft);
       return alerts;
     }
 
     function updateExamAlertsUI() {
-      const alerts = getUpcomingExamAlerts();
+      const alerts = getUpcomingAlerts();
       const hdrBtn = document.getElementById('examAlertBtn');
       const badge = document.getElementById('examAlertCount');
       const menuBtn = document.getElementById('menuExamBtn');
@@ -1919,15 +2496,15 @@
     }
 
     function openExamAlertsModal() {
-      const alerts = getUpcomingExamAlerts();
+      const alerts = getUpcomingAlerts();
       if (!alerts.length) return;
       const listEl = document.getElementById('examAlertsList');
       listEl.innerHTML = alerts
         .map((a) => {
-          const whenText = a.daysLeft === 0 ? 'Сьогодні' : `Через ${a.daysLeft} дн.`;
+          const whenText = a.daysLeft === 0 ? 'Сьогодні' : (a.daysLeft === 1 ? 'Завтра' : `Через ${a.daysLeft} дн.`);
           return `<div class="list-item" style="cursor:pointer;" onclick="haptic('light'); closeModal('examAlertsModal'); jumpToDate('${a.iso}');">
-            <span>🔔 <b>${escapeHtml(a.examName)}</b> — ${formatDisplayDate(a.iso)}</span>
-            <span style="color:#d97706;font-weight:700;">${whenText}</span>
+            <span><b>${escapeHtml(a.label)}</b> — ${formatDisplayDate(a.iso)}</span>
+            <span style="color:#d97706;font-weight:700;white-space:nowrap;">${whenText}</span>
           </div>`;
         })
         .join('');
@@ -1942,7 +2519,29 @@
       renderSchedule(iso);
     }
 
-    // --- Shift Column Header Notes ---
+    // --- Shift Column Header (Single Tap = Highlight Column; Double Tap / Long Press = Shift Note) ---
+    function toggleColumnHighlight(sIdx) {
+      haptic('light');
+      if (state.highlightedCol === sIdx) {
+        state.highlightedCol = null;
+      } else {
+        state.highlightedCol = sIdx;
+      }
+      saveState();
+      renderShiftColumnHeaders();
+      applyColumnHighlightToGrid();
+    }
+
+    function applyColumnHighlightToGrid() {
+      const container = document.getElementById('scheduleScroll');
+      if (!container) return;
+      const activeCol = state.highlightedCol;
+      container.querySelectorAll('.shift-cell').forEach((cell) => {
+        const sIdx = Number(cell.dataset.sidx);
+        cell.classList.toggle('col-highlighted', activeCol !== null && sIdx === activeCol);
+      });
+    }
+
     function renderShiftColumnHeaders() {
       const headerGrid = document.getElementById('gridHeader');
       const totalCols = (state.customCol && state.customCol.enabled) ? 6 : 5;
@@ -1950,14 +2549,111 @@
       for (let i = 0; i < totalCols; i++) {
         const title = i < 5 ? SHIFTS[i] : ((state.customCol.title || 'Я').trim() || 'Я');
         const note = (state.shiftNotes[i] || '').trim();
+        const isHl = state.highlightedCol === i;
         if (note) {
           const firstLine = note.split('\n')[0];
-          html += `<div class="shift-col-hdr" onclick="haptic('light'); openShiftNoteModal(${i})"><span>${escapeHtml(title)}</span><span class="shift-col-sub">${escapeHtml(firstLine)}</span><span class="shift-col-dot"></span></div>`;
+          html += `<div class="shift-col-hdr ${isHl ? 'col-highlighted' : ''}" data-sidx="${i}"><span>${escapeHtml(title)}</span><span class="shift-col-sub">${escapeHtml(firstLine)}</span><span class="shift-col-dot"></span></div>`;
         } else {
-          html += `<div class="shift-col-hdr" onclick="haptic('light'); openShiftNoteModal(${i})"><span>${escapeHtml(title)}</span></div>`;
+          html += `<div class="shift-col-hdr ${isHl ? 'col-highlighted' : ''}" data-sidx="${i}"><span>${escapeHtml(title)}</span></div>`;
         }
       }
       headerGrid.innerHTML = html;
+    }
+
+    function bindHeaderTouchEvents() {
+      const headerGrid = document.getElementById('gridHeader');
+      let hdrTimer = null;
+      let hdrLongTriggered = false;
+      let hdrLastTapTime = 0;
+      let hdrLastIdx = -1;
+      let hdrPendingDbl = false;
+      let hdrStartX = 0;
+      let hdrStartY = 0;
+
+      headerGrid.addEventListener('pointerdown', (e) => {
+        if (e.button !== undefined && e.button !== 0) return;
+        const colHdr = e.target.closest('.shift-col-hdr');
+        if (!colHdr) return;
+        const sIdx = Number(colHdr.dataset.sidx);
+        const now = Date.now();
+
+        if (hdrTimer) {
+          clearTimeout(hdrTimer);
+          hdrTimer = null;
+        }
+        hdrLongTriggered = false;
+        hdrStartX = e.clientX;
+        hdrStartY = e.clientY;
+        colHdr.classList.add('pressing');
+
+        if (sIdx === hdrLastIdx && (now - hdrLastTapTime) < 420) {
+          hdrPendingDbl = true;
+          hdrLastTapTime = 0;
+          hdrLastIdx = -1;
+          return;
+        }
+
+        hdrPendingDbl = false;
+        hdrLastTapTime = now;
+        hdrLastIdx = sIdx;
+
+        hdrTimer = setTimeout(() => {
+          hdrLongTriggered = true;
+          hdrPendingDbl = false;
+          hdrLastTapTime = 0;
+          hdrLastIdx = -1;
+          colHdr.classList.remove('pressing');
+          haptic('long');
+          openShiftNoteModal(sIdx);
+        }, 480);
+      });
+
+      headerGrid.addEventListener('pointermove', (e) => {
+        if (Math.abs(e.clientX - hdrStartX) > 12 || Math.abs(e.clientY - hdrStartY) > 12) {
+          if (hdrTimer) {
+            clearTimeout(hdrTimer);
+            hdrTimer = null;
+          }
+          headerGrid.querySelectorAll('.pressing').forEach((el) => el.classList.remove('pressing'));
+        }
+      });
+
+      headerGrid.addEventListener('pointerup', (e) => {
+        headerGrid.querySelectorAll('.pressing').forEach((el) => el.classList.remove('pressing'));
+        const wasTimer = Boolean(hdrTimer);
+        if (hdrTimer) {
+          clearTimeout(hdrTimer);
+          hdrTimer = null;
+        }
+        const colHdr = e.target.closest('.shift-col-hdr');
+        if (!colHdr) return;
+        const sIdx = Number(colHdr.dataset.sidx);
+
+        if (hdrPendingDbl) {
+          hdrPendingDbl = false;
+          e.preventDefault();
+          haptic('long');
+          openShiftNoteModal(sIdx);
+          return;
+        }
+
+        if (wasTimer && !hdrLongTriggered) {
+          toggleColumnHighlight(sIdx);
+        }
+      });
+
+      headerGrid.addEventListener('pointercancel', () => {
+        if (hdrTimer) {
+          clearTimeout(hdrTimer);
+          hdrTimer = null;
+        }
+        hdrPendingDbl = false;
+        headerGrid.querySelectorAll('.pressing').forEach((el) => el.classList.remove('pressing'));
+      });
+
+      headerGrid.addEventListener('contextmenu', (e) => {
+        if (e.target.closest('.shift-col-hdr')) e.preventDefault();
+      });
     }
 
     function openShiftNoteModal(sIdx) {
@@ -1982,7 +2678,7 @@
       closeModal('shiftNoteModal');
     }
 
-    // --- Short Tap Selection & Long Press Handling ---
+    // --- Short Tap Selection, Long Press, Double Tap & Horizontal Swipe for Next/Prev Month ---
     function selectRowDay(iso) {
       selectedDateStr = iso;
       haptic('light');
@@ -1998,6 +2694,8 @@
     let pendingDoubleTap = false;
     let pressStartX = 0;
     let pressStartY = 0;
+    let pressStartTime = 0;
+    let isHorizontalSwipe = false;
     let pressingEl = null;
     let lastTapTime = 0;
     let lastTapKey = '';
@@ -2037,6 +2735,14 @@
         const dateCell = e.target.closest('.date-cell');
         const shiftCell = e.target.closest('.shift-cell');
         const targetCell = dateCell || shiftCell;
+
+        clearPressState();
+        pressTriggered = false;
+        isHorizontalSwipe = false;
+        pressStartX = e.clientX;
+        pressStartY = e.clientY;
+        pressStartTime = Date.now();
+
         if (!targetCell) return;
 
         const row = targetCell.closest('.day-row');
@@ -2047,14 +2753,9 @@
         const tapKey = isDateCell ? (iso + '_d') : (iso + '_s_' + sIdx);
         const now = Date.now();
 
-        clearPressState();
-        pressTriggered = false;
-        pressStartX = e.clientX;
-        pressStartY = e.clientY;
         pressingEl = targetCell;
         targetCell.classList.add('pressing');
 
-        // Mark 2nd tap on pointerdown (suppressing long-press), and open modal cleanly on pointerup
         if (
           tapKey === lastTapKey &&
           (now - lastTapTime) < 460 &&
@@ -2084,20 +2785,38 @@
       });
 
       container.addEventListener('pointermove', (e) => {
-        if (!pressingEl && !pressTimer) return;
-        if (Math.abs(e.clientX - pressStartX) > 14 || Math.abs(e.clientY - pressStartY) > 14) {
+        const dx = e.clientX - pressStartX;
+        const dy = e.clientY - pressStartY;
+
+        if (Math.abs(dx) > 14 || Math.abs(dy) > 14) {
           clearPressState();
           pendingDoubleTap = false;
           lastTapTime = 0;
           lastTapKey = '';
         }
+
+        if (Math.abs(dx) > 28 && Math.abs(dx) > Math.abs(dy) * 1.4) {
+          isHorizontalSwipe = true;
+        }
       });
 
       container.addEventListener('pointerup', (e) => {
+        const dx = e.clientX - pressStartX;
+        const dy = e.clientY - pressStartY;
+        const elapsed = Date.now() - pressStartTime;
         const wasTimerActive = Boolean(pressTimer);
         const isDbl = pendingDoubleTap;
         pendingDoubleTap = false;
         clearPressState();
+
+        // Horizontal swipe across schedule -> switch month with tactile vibration
+        if ((isHorizontalSwipe || (Math.abs(dx) > 58 && Math.abs(dx) > Math.abs(dy) * 1.5)) && elapsed < 750) {
+          isHorizontalSwipe = false;
+          haptic('swipe');
+          shiftMonth(dx < 0 ? 1 : -1);
+          return;
+        }
+        isHorizontalSwipe = false;
 
         const dateCell = e.target.closest('.date-cell');
         const shiftCell = e.target.closest('.shift-cell');
@@ -2121,6 +2840,7 @@
 
       container.addEventListener('pointercancel', () => {
         pendingDoubleTap = false;
+        isHorizontalSwipe = false;
         clearPressState();
       });
 
@@ -2145,8 +2865,189 @@
       });
     }
 
+    // --- Bottom "Сьогодні" Button (Single Tap = Today; Double Tap / Long Press = Calendar Jump) ---
+    function bindTodayButtonEvents() {
+      const btn = document.getElementById('monthYearBtn');
+      if (!btn) return;
+
+      let btnTimer = null;
+      let btnLongTriggered = false;
+      let btnLastTap = 0;
+      let btnPendingDbl = false;
+      let btnStartX = 0;
+      let btnStartY = 0;
+
+      btn.addEventListener('pointerdown', (e) => {
+        if (e.button !== undefined && e.button !== 0) return;
+        const now = Date.now();
+        if (btnTimer) {
+          clearTimeout(btnTimer);
+          btnTimer = null;
+        }
+        btnLongTriggered = false;
+        btnStartX = e.clientX;
+        btnStartY = e.clientY;
+
+        if ((now - btnLastTap) < 420) {
+          btnPendingDbl = true;
+          btnLastTap = 0;
+          return;
+        }
+
+        btnPendingDbl = false;
+        btnLastTap = now;
+
+        btnTimer = setTimeout(() => {
+          btnLongTriggered = true;
+          btnPendingDbl = false;
+          btnLastTap = 0;
+          haptic('long');
+          openCalendarJumpModal();
+        }, 460);
+      });
+
+      btn.addEventListener('pointermove', (e) => {
+        if (Math.abs(e.clientX - btnStartX) > 14 || Math.abs(e.clientY - btnStartY) > 14) {
+          if (btnTimer) {
+            clearTimeout(btnTimer);
+            btnTimer = null;
+          }
+        }
+      });
+
+      btn.addEventListener('pointerup', (e) => {
+        const wasTimer = Boolean(btnTimer);
+        if (btnTimer) {
+          clearTimeout(btnTimer);
+          btnTimer = null;
+        }
+
+        if (btnPendingDbl) {
+          btnPendingDbl = false;
+          e.preventDefault();
+          haptic('long');
+          openCalendarJumpModal();
+          return;
+        }
+
+        if (wasTimer && !btnLongTriggered) {
+          haptic('medium');
+          goToday();
+        }
+      });
+
+      btn.addEventListener('pointercancel', () => {
+        if (btnTimer) {
+          clearTimeout(btnTimer);
+          btnTimer = null;
+        }
+        btnPendingDbl = false;
+      });
+
+      btn.addEventListener('contextmenu', (e) => e.preventDefault());
+    }
+
+    // --- Interactive Calendar Jump Modal ---
+    function openCalendarJumpModal() {
+      calPickerYear = viewYear;
+      calPickerMonth = viewMonth;
+      document.getElementById('calExactDateInput').value = selectedDateStr;
+      renderCalendarPicker();
+      openModal('calendarJumpModal');
+    }
+
+    function shiftCalendarPickerMonth(delta) {
+      const d = new Date(calPickerYear, calPickerMonth + delta, 1);
+      calPickerYear = d.getFullYear();
+      calPickerMonth = d.getMonth();
+      renderCalendarPicker();
+    }
+
+    function renderCalendarPicker() {
+      document.getElementById('calPickerTitle').textContent = `${MONTHS_UA[calPickerMonth]} ${calPickerYear}`;
+      const grid = document.getElementById('calPickerGrid');
+      const dows = ['Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб', 'Нд'];
+      let html = dows
+        .map((d, idx) => `<div class="cal-picker-dow ${idx >= 5 ? 'wknd' : ''}">${d}</div>`)
+        .join('');
+
+      const firstDay = new Date(calPickerYear, calPickerMonth, 1);
+      // Convert Sunday=0..Saturday=6 to Monday=0..Sunday=6
+      const startOffset = (firstDay.getDay() + 6) % 7;
+      const daysInMonth = new Date(calPickerYear, calPickerMonth + 1, 0).getDate();
+      const todayStr = toISODate(today);
+
+      for (let i = 0; i < startOffset; i++) {
+        html += `<div class="cal-picker-day empty"></div>`;
+      }
+
+      for (let day = 1; day <= daysInMonth; day++) {
+        const dObj = new Date(calPickerYear, calPickerMonth, day);
+        const iso = toISODate(dObj);
+        const mmdd = iso.slice(5);
+        const dow = dObj.getDay();
+        const isWknd = dow === 0 || dow === 6;
+        const isToday = iso === todayStr;
+        const isSel = iso === selectedDateStr;
+        const hasMarker =
+          (state.exams[iso] && state.exams[iso].length > 0) ||
+          (state.events[iso] && state.events[iso].length > 0) ||
+          state.birthdays.some((b) => b && b.mmdd === mmdd);
+
+        const cls = ['cal-picker-day'];
+        if (isWknd) cls.push('wknd');
+        if (isToday) cls.push('is-today');
+        if (isSel) cls.push('is-selected');
+
+        html += `<button type="button" class="${cls.join(' ')}" onclick="haptic('success'); selectCalendarPickerDate('${iso}')">
+          <span>${day}</span>
+          ${hasMarker ? '<span class="cal-picker-dot"></span>' : ''}
+        </button>`;
+      }
+
+      grid.innerHTML = html;
+    }
+
+    function selectCalendarPickerDate(iso) {
+      closeModal('calendarJumpModal');
+      jumpToDate(iso);
+    }
+
+    function onExactDateInputChange(val) {
+      if (!val) return;
+      const d = parseISODate(val);
+      if (!Number.isNaN(d.getTime())) {
+        calPickerYear = d.getFullYear();
+        calPickerMonth = d.getMonth();
+        renderCalendarPicker();
+      }
+    }
+
+    function jumpFromExactInput() {
+      const val = document.getElementById('calExactDateInput').value;
+      if (!val) return;
+      closeModal('calendarJumpModal');
+      jumpToDate(val);
+    }
+
     // --- Render Schedule ---
     function renderSchedule(scrollTargetDateStr = null) {
+      const isOtherMonth = viewYear !== today.getFullYear() || viewMonth !== today.getMonth();
+      document.body.classList.toggle('other-month', isOtherMonth);
+      updateMetaThemeColor();
+
+      const viewLbl = document.getElementById('viewMonthLabel');
+      if (viewLbl) {
+        viewLbl.textContent = isOtherMonth
+          ? `${MONTHS_UA[viewMonth]} ${viewYear} • інший місяць`
+          : `${MONTHS_UA[viewMonth]} ${viewYear}`;
+      }
+
+      const periodBadge = document.getElementById('navPeriodBadge');
+      if (periodBadge) {
+        periodBadge.textContent = `${pad2(viewMonth + 1)}.${viewYear}`;
+      }
+
       applyCustomColLayout();
       renderShiftColumnHeaders();
       updateExamAlertsUI();
@@ -2155,8 +3056,7 @@
       const daysInMonth = new Date(viewYear, viewMonth + 1, 0).getDate();
       const todayStr = toISODate(today);
       const totalCols = (state.customCol && state.customCol.enabled) ? 6 : 5;
-
-      document.getElementById('monthYearBtn').textContent = `${pad2(viewMonth + 1)}.${viewYear}`;
+      const activeCol = state.highlightedCol;
 
       let html = '';
       for (let day = 1; day <= daysInMonth; day++) {
@@ -2203,18 +3103,16 @@
           const cellMeta = state.cells[cellKey];
           const val = (cellMeta && cellMeta.extraD)
             ? 'Д'
-            : ((cellMeta && cellMeta.override)
-              ? cellMeta.override
-              : (isOnVacation(iso, sIdx) ? 'В' : getScheduledShift(dObj, sIdx)));
+            : ((cellMeta && cellMeta.override) ? cellMeta.override : getScheduledShift(dObj, sIdx));
           const pillClass =
             val === '1' ? 's-1' :
             val === '2' ? 's-2' :
             val === '3' ? 's-3' :
             val === 'Р' ? 's-r' :
-            val === 'Д' ? 's-d' :
-            val === 'В' ? 's-v' : 's-off';
+            val === 'Д' ? 's-d' : 's-off';
+          const isHl = activeCol !== null && activeCol === sIdx;
 
-          html += `<div class="shift-cell" data-sidx="${sIdx}">`;
+          html += `<div class="shift-cell ${isHl ? 'col-highlighted' : ''}" data-sidx="${sIdx}">`;
           if (cellMeta && cellMeta.note) {
             html += `<span class="tag-note"></span>`;
           }
@@ -2226,7 +3124,6 @@
       }
 
       container.innerHTML = html;
-      syncScrollbarWidth();
 
       if (scrollTargetDateStr) {
         requestAnimationFrame(() => {
@@ -2240,17 +3137,7 @@
       }
     }
 
-    // Компенсація смуги прокрутки (ПК): щоб заголовки збігалися з колонками
-    function syncScrollbarWidth() {
-      const c = document.getElementById('scheduleScroll');
-      const h = document.getElementById('gridHeader');
-      if (!c || !h) return;
-      const w = Math.max(0, c.offsetWidth - c.clientWidth);
-      h.style.paddingRight = w + 'px';
-    }
-    window.addEventListener('resize', syncScrollbarWidth);
-
-    // --- Bottom Bar Month Navigation ---
+    // --- Month Navigation ---
     function shiftMonth(delta) {
       const cur = parseISODate(selectedDateStr);
       const targetDay = cur.getDate();
@@ -2589,110 +3476,12 @@
         title: customTitle,
         week: customWeek
       };
+      if (!customEnabled && state.highlightedCol === 5) {
+        state.highlightedCol = null;
+      }
       saveState();
       closeModal('patternModal');
       renderSchedule();
-    }
-
-    // --- Vacations ---
-    function openVacationsModal() {
-      const sel = document.getElementById('vacShift');
-      const total = (state.customCol && state.customCol.enabled) ? 6 : 5;
-      let opts = '';
-      for (let i = 0; i < total; i++) {
-        opts += `<option value="${i}">${escapeHtml(getColumnLabel(i))}</option>`;
-      }
-      sel.innerHTML = opts;
-      document.getElementById('vacFrom').value = '';
-      document.getElementById('vacTo').value = '';
-      document.getElementById('vacDays').value = '';
-      renderVacationsList();
-      openModal('vacationsModal');
-    }
-
-    function addDaysISO(iso, n) {
-      const d = parseISODate(iso);
-      d.setDate(d.getDate() + n);
-      return toISODate(d);
-    }
-
-    function onVacFromChange() {
-      const from = document.getElementById('vacFrom').value;
-      const toEl = document.getElementById('vacTo');
-      const daysEl = document.getElementById('vacDays');
-      if (!from) return;
-      const n = parseInt(daysEl.value, 10);
-      if (n >= 1) {
-        toEl.value = addDaysISO(from, n - 1);
-      } else if (!toEl.value || toEl.value < from) {
-        toEl.value = from;
-        daysEl.value = 1;
-      } else {
-        daysEl.value = diffDays(parseISODate(from), parseISODate(toEl.value)) + 1;
-      }
-    }
-
-    function onVacToChange() {
-      const from = document.getElementById('vacFrom').value;
-      const to = document.getElementById('vacTo').value;
-      if (from && to && to >= from) {
-        document.getElementById('vacDays').value = diffDays(parseISODate(from), parseISODate(to)) + 1;
-      }
-    }
-
-    function onVacDaysChange() {
-      const from = document.getElementById('vacFrom').value;
-      const n = parseInt(document.getElementById('vacDays').value, 10);
-      if (from && n >= 1) {
-        document.getElementById('vacTo').value = addDaysISO(from, n - 1);
-      }
-    }
-
-    function addVacation() {
-      const shift = Number(document.getElementById('vacShift').value);
-      const from = document.getElementById('vacFrom').value;
-      const to = document.getElementById('vacTo').value || from;
-      if (!from) {
-        alert('Вкажіть дату початку відпустки.');
-        return;
-      }
-      if (to < from) {
-        alert('Дата кінця не може бути раніше за дату початку.');
-        return;
-      }
-      state.vacations.push({ id: Date.now(), shift, from, to });
-      state.vacations.sort((a, b) => a.from.localeCompare(b.from));
-      saveState();
-      document.getElementById('vacFrom').value = '';
-      document.getElementById('vacTo').value = '';
-      document.getElementById('vacDays').value = '';
-      renderVacationsList();
-      renderSchedule();
-    }
-
-    function removeVacation(id) {
-      state.vacations = state.vacations.filter((v) => v.id !== id);
-      saveState();
-      renderVacationsList();
-      renderSchedule();
-    }
-
-    function renderVacationsList() {
-      document.getElementById('vacCountLabel').textContent = `Відпусток: ${state.vacations.length}`;
-      const list = document.getElementById('vacList');
-      if (!state.vacations.length) {
-        list.innerHTML = `<div style="font-size:13px;color:var(--text-muted);">Список порожній</div>`;
-        return;
-      }
-      list.innerHTML = state.vacations
-        .map((v) => {
-          const days = diffDays(parseISODate(v.from), parseISODate(v.to)) + 1;
-          return `<div class="list-item">
-            <span><b style="color:#dc2626;">В</b> ${escapeHtml(getColumnLabel(v.shift))}<br/><span style="color:var(--text-muted)">${formatDisplayDate(v.from)} – ${formatDisplayDate(v.to)} (${days} дн.)</span></span>
-            <button class="btn btn-danger" style="padding:3px 7px;font-size:11px;" onclick="haptic('light'); removeVacation(${v.id})">✕</button>
-          </div>`;
-        })
-        .join('');
     }
 
     // --- Birthdays (Manual + Excel Import) ---
@@ -2931,9 +3720,12 @@
 
     // Init
     loadState();
+    bindHeaderTouchEvents();
     bindScheduleTouchEvents();
+    bindTodayButtonEvents();
     renderSchedule(selectedDateStr);
     checkRemoteVersion(false);
+    evaluateAndFireDueNotifications();
 
     if (!state.tourDone) {
       setTimeout(() => startTour(), 350);
