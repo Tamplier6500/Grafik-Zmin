@@ -1,9 +1,25 @@
 {
-  "name": "График смен — Бесконечный календарь",
-  "short_name": "График смен",
+  "name": "Графік змін",
+  "short_name": "Графік змін",
+  "description": "Автономний графік змін (А, Б, В, Г, Д + власний графік), події, іспити, сповіщення та дні народження",
   "start_url": "./index.html",
+  "scope": "./",
   "display": "standalone",
-  "background_color": "#16181d",
-  "theme_color": "#16181d",
-  "orientation": "portrait"
+  "orientation": "portrait",
+  "background_color": "#ffffff",
+  "theme_color": "#ffffff",
+  "icons": [
+    {
+      "src": "./icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "./icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
 }
