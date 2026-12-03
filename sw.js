@@ -1,4 +1,4 @@
-const CACHE_NAME = 'shift-schedule-v25';
+const CACHE_NAME = 'shift-schedule-v26';
 const NOTIF_DB_NAME = 'shift_schedule_notif_db';
 const NOTIF_STORE_NAME = 'settings_store';
 

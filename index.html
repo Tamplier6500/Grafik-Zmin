@@ -1388,7 +1388,7 @@
         </button>
         <input id="backupInput" type="file" accept=".json,application/json,text/plain,*/*" style="display:none" onchange="importBackup(event)" />
         <div class="version-footer" style="display:flex;align-items:center;justify-content:center;gap:8px;padding-top:6px;">
-          <span>Версія додатку: <b id="updateCheckStatus">v1.9.6</b></span>
+          <span>Версія додатку: <b id="updateCheckStatus">v1.9.7</b></span>
           <button type="button" title="Оновити сторінку / перевірити оновлення" onclick="haptic('light'); forceRefreshApp()" style="width:28px;height:28px;border-radius:50%;border:1px solid var(--border);background:var(--surface-2);color:var(--text);display:inline-flex;align-items:center;justify-content:center;cursor:pointer;font-size:14px;line-height:1;">↻</button>
         </div>
       </div>
@@ -1714,8 +1714,8 @@
   </div>
 
   <script>
-    const APP_VERSION = 'v1.9.6';
-    const APP_BUILD = 196;
+    const APP_VERSION = 'v1.9.7';
+    const APP_BUILD = 197;
     const SHIFTS = ['А', 'Б', 'В', 'Г', 'Д'];
     const EXAM_TYPES = ['ОП', 'ПБ', 'ПТЕ', 'НПАОП', 'РБ', 'ПНЯРБ'];
     const DOW_UA = ['Нд', 'Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб'];
@@ -3396,14 +3396,25 @@
       if (!container) return;
       const ymStr = isoStr.slice(0, 7);
       const divider = container.querySelector(`.month-divider[data-ym="${ymStr}"]`);
+      const firstMonthRow = container.querySelector(`.day-row[data-date^="${ymStr}-"]`);
       const row = container.querySelector(`.day-row[data-date="${isoStr}"]`);
       if (!row) return;
 
       const cRect = container.getBoundingClientRect();
       const rRect = row.getBoundingClientRect();
-      const divTopInScroll = divider
-        ? (container.scrollTop + (divider.getBoundingClientRect().top - cRect.top))
-        : (container.scrollTop + (rRect.top - cRect.top));
+
+      // Use the first static .day-row of the month minus divider height, because .month-divider has position: sticky
+      // and its getBoundingClientRect().top stays pinned to the viewport top when scrolled down to future months!
+      let divTopInScroll;
+      if (firstMonthRow) {
+        const firstRowTop = container.scrollTop + (firstMonthRow.getBoundingClientRect().top - cRect.top);
+        const divH = divider ? divider.offsetHeight : 0;
+        divTopInScroll = firstRowTop - divH;
+      } else if (divider) {
+        divTopInScroll = container.scrollTop + (divider.getBoundingClientRect().top - cRect.top);
+      } else {
+        divTopInScroll = container.scrollTop + (rRect.top - cRect.top);
+      }
 
       const rowTopInScroll = container.scrollTop + (rRect.top - cRect.top);
       const rowBottomInScroll = rowTopInScroll + rRect.height;
@@ -3422,7 +3433,8 @@
 
       if (smooth) {
         container.scrollTo({ top: targetScrollTop, behavior: 'smooth' });
-        setTimeout(syncActiveMonthOnScroll, 320);
+        setTimeout(syncActiveMonthOnScroll, 350);
+        setTimeout(syncActiveMonthOnScroll, 700);
       } else {
         container.scrollTop = targetScrollTop;
         syncActiveMonthOnScroll();
