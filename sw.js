@@ -1,18 +1,37 @@
-const CACHE_NAME = 'shift-schedule-v26';
+const CACHE_NAME = 'shift-schedule-v27';
 const NOTIF_DB_NAME = 'shift_schedule_notif_db';
 const NOTIF_STORE_NAME = 'settings_store';
 
-const ASSETS = [
+const CORE_ASSETS = [
   './',
   './index.html',
-  './manifest.json',
+  './manifest.json'
+];
+
+const OPTIONAL_ASSETS = [
   './icon-192.png',
-  './icon-512.png'
+  './icon-512.png',
+  'https://cdn.sheetjs.com/xlsx-0.20.2/package/dist/xlsx.full.min.js'
 ];
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
-    caches.open(CACHE_NAME).then((cache) => cache.addAll(ASSETS))
+    caches.open(CACHE_NAME).then(async (cache) => {
+      // Core assets must be cached for guaranteed offline startup
+      await cache.addAll(CORE_ASSETS);
+      // Optional assets (icons, SheetJS CDN) cached best-effort so missing icons never break offline mode
+      await Promise.allSettled(
+        OPTIONAL_ASSETS.map((url) =>
+          fetch(url, { mode: url.startsWith('http') ? 'cors' : 'same-origin' })
+            .then((res) => {
+              if (res && (res.status === 200 || res.type === 'opaque')) {
+                return cache.put(url, res);
+              }
+            })
+            .catch(() => {})
+        )
+      );
+    })
   );
   self.skipWaiting();
 });
@@ -172,38 +191,61 @@ self.addEventListener('fetch', (event) => {
   if (event.request.method !== 'GET') return;
 
   const url = new URL(event.request.url);
+
+  // Version check stays network-only so offline check catches cleanly
   if (url.pathname.endsWith('version.json')) {
     event.respondWith(fetch(event.request, { cache: 'no-store' }));
     return;
   }
 
-  if (event.request.mode === 'navigate' || url.pathname.endsWith('index.html')) {
+  // Instant Offline-First (Stale-While-Revalidate) for HTML navigation:
+  // Opens immediately from cache with zero network delay even in airplane mode or weak signal,
+  // while refreshing the cache in background when internet is available.
+  if (event.request.mode === 'navigate' || url.pathname.endsWith('index.html') || url.pathname === '/') {
     event.respondWith(
-      fetch(event.request, { cache: 'no-cache' })
-        .then((response) => {
-          if (response && response.status === 200) {
-            const copy = response.clone();
-            caches.open(CACHE_NAME).then((cache) => cache.put(event.request, copy));
-          }
-          return response;
-        })
-        .catch(() => caches.match('./index.html'))
+      caches.open(CACHE_NAME).then(async (cache) => {
+        const cached = await cache.match('./index.html') || await cache.match(event.request);
+        const networkFetch = fetch(event.request, { cache: 'no-cache' })
+          .then((response) => {
+            if (response && response.status === 200) {
+              cache.put('./index.html', response.clone());
+            }
+            return response;
+          })
+          .catch(() => null);
+
+        if (cached) {
+          event.waitUntil(networkFetch);
+          return cached;
+        }
+        const netRes = await networkFetch;
+        return netRes || new Response('Офлайн-версія ще не закешована. Відкрийте додаток один раз з інтернетом.', {
+          status: 503,
+          headers: { 'Content-Type': 'text/plain; charset=utf-8' }
+        });
+      })
     );
     return;
   }
 
+  // Cache-First for all local assets and SheetJS CDN
   event.respondWith(
-    caches.match(event.request).then((cached) => {
+    caches.match(event.request, { ignoreSearch: true }).then((cached) => {
       if (cached) return cached;
       return fetch(event.request)
         .then((response) => {
-          if (response && response.status === 200 && response.type === 'basic') {
+          if (response && (response.status === 200 || response.type === 'opaque')) {
             const copy = response.clone();
             caches.open(CACHE_NAME).then((cache) => cache.put(event.request, copy));
           }
           return response;
         })
-        .catch(() => caches.match('./index.html'));
+        .catch(() => {
+          if (event.request.destination === 'document') {
+            return caches.match('./index.html');
+          }
+          return new Response('', { status: 504 });
+        });
     })
   );
 });
