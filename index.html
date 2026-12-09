@@ -1261,6 +1261,54 @@
       gap: 8px;
       padding-top: 4px;
     }
+  
+    /* Desktop / Wide Screen Centered Layout (keeps mobile <= 640px 100% identical) */
+    @media (min-width: 641px) {
+      :root {
+        --app-max-w: 620px;
+      }
+
+      body {
+        background: var(--bg);
+      }
+
+      .app-header,
+      .grid-header,
+      .schedule-scroll,
+      .bottom-nav {
+        left: 50%;
+        right: auto;
+        transform: translateX(-50%);
+        width: 100%;
+        max-width: var(--app-max-w);
+        border-left: 1px solid var(--border);
+        border-right: 1px solid var(--border);
+      }
+
+      .app-header {
+        box-shadow: 0 2px 10px rgba(0, 0, 0, 0.06);
+      }
+
+      .schedule-scroll {
+        box-shadow: 0 0 28px rgba(0, 0, 0, 0.08);
+      }
+
+      body.dark .schedule-scroll {
+        box-shadow: 0 0 32px rgba(0, 0, 0, 0.35);
+      }
+
+      .bottom-nav::after {
+        display: none;
+      }
+
+      .update-banner {
+        left: 50%;
+        right: auto;
+        transform: translateX(-50%);
+        width: calc(100% - 20px);
+        max-width: calc(var(--app-max-w) - 20px);
+      }
+    }
   </style>
 </head>
 <body>
@@ -1391,7 +1439,7 @@
         </button>
         <input id="backupInput" type="file" accept=".json,application/json,text/plain,*/*" style="display:none" onchange="importBackup(event)" />
         <div class="version-footer" style="display:flex;align-items:center;justify-content:center;gap:8px;padding-top:6px;">
-          <span>Версія додатку: <b id="updateCheckStatus">v1.9.8</b></span>
+          <span>Версія додатку: <b id="updateCheckStatus">v1.9.9</b></span>
           <button type="button" title="Оновити сторінку / перевірити оновлення" onclick="haptic('light'); forceRefreshApp()" style="width:28px;height:28px;border-radius:50%;border:1px solid var(--border);background:var(--surface-2);color:var(--text);display:inline-flex;align-items:center;justify-content:center;cursor:pointer;font-size:14px;line-height:1;">↻</button>
         </div>
       </div>
@@ -1717,8 +1765,8 @@
   </div>
 
   <script>
-    const APP_VERSION = 'v1.9.8';
-    const APP_BUILD = 198;
+    const APP_VERSION = 'v1.9.9';
+    const APP_BUILD = 199;
     const SHIFTS = ['А', 'Б', 'В', 'Г', 'Д'];
     const EXAM_TYPES = ['ОП', 'ПБ', 'ПТЕ', 'НПАОП', 'РБ', 'ПНЯРБ'];
     const DOW_UA = ['Нд', 'Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб'];
