@@ -1309,6 +1309,72 @@
         max-width: calc(var(--app-max-w) - 20px);
       }
     }
+  
+    details.bday-collapsible > summary {
+      list-style: none;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      user-select: none;
+      font-weight: 700;
+      font-size: 13.5px;
+      color: var(--text);
+    }
+
+    details.bday-collapsible > summary::-webkit-details-marker {
+      display: none;
+    }
+
+    details.bday-collapsible > summary::after {
+      content: '▾';
+      font-size: 15px;
+      color: var(--text-muted);
+      transition: transform 0.18s ease;
+    }
+
+    details.bday-collapsible[open] > summary::after {
+      transform: rotate(180deg);
+    }
+
+    details.bday-collapsible .bday-collapse-body {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    #bdayPreviewList .list-item {
+      flex-shrink: 0;
+    }
+
+    #birthdaysModal .modal-card {
+      max-height: 90dvh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    #birthdaysModal .modal-body {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      flex: 1 1 auto;
+      min-height: 0;
+    }
+
+    #bdayPreviewList {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      min-height: 200px;
+      max-height: 46dvh;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      padding-right: 2px;
+      flex: 1 1 auto;
+    }
   </style>
 </head>
 <body>
@@ -1439,7 +1505,7 @@
         </button>
         <input id="backupInput" type="file" accept=".json,application/json,text/plain,*/*" style="display:none" onchange="importBackup(event)" />
         <div class="version-footer" style="display:flex;align-items:center;justify-content:center;gap:8px;padding-top:6px;">
-          <span>Версія додатку: <b id="updateCheckStatus">v1.9.10</b></span>
+          <span>Версія додатку: <b id="updateCheckStatus">v1.9.11</b></span>
           <button type="button" title="Оновити сторінку / перевірити оновлення" onclick="haptic('light'); forceRefreshApp()" style="width:28px;height:28px;border-radius:50%;border:1px solid var(--border);background:var(--surface-2);color:var(--text);display:inline-flex;align-items:center;justify-content:center;cursor:pointer;font-size:14px;line-height:1;">↻</button>
         </div>
       </div>
@@ -1628,10 +1694,7 @@
         </div>
 
         <!-- Events / Notes on Date -->
-        <div class="field-group">
-          <div class="field-label">Примітки / події на обрану дату</div>
-          <div id="dayEventsList" style="display:flex;flex-direction:column;gap:6px;"></div>
-        </div>
+        <div id="dayEventsList" style="display:none;flex-direction:column;gap:6px;"></div>
 
         <div class="field-group">
           <div class="field-label">Додати примітку або подію</div>
@@ -1726,23 +1789,25 @@
         <button class="modal-close" onclick="haptic('light'); closeModal('birthdaysModal')">&times;</button>
       </div>
       <div class="modal-body">
-        <div class="shift-seq-card">
-          <div class="field-label">➕ Додати день народження вручну</div>
-          <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;">
-            <input id="manualBdayDate" type="date" />
-            <select id="manualBdayShift">
-              <option value="">Без зміни</option>
-              <option value="А">Зміна А</option>
-              <option value="Б">Зміна Б</option>
-              <option value="В">Зміна В</option>
-              <option value="Г">Зміна Г</option>
-              <option value="Д">Зміна Д</option>
-            </select>
+        <details class="shift-seq-card bday-collapsible">
+          <summary>➕ Додати день народження вручну</summary>
+          <div class="bday-collapse-body">
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;">
+              <input id="manualBdayDate" type="date" />
+              <select id="manualBdayShift">
+                <option value="">Без зміни</option>
+                <option value="А">Зміна А</option>
+                <option value="Б">Зміна Б</option>
+                <option value="В">Зміна В</option>
+                <option value="Г">Зміна Г</option>
+                <option value="Д">Зміна Д</option>
+              </select>
+            </div>
+            <input id="manualBdayName" type="text" placeholder="Прізвище Ім'я По батькові" />
+            <input id="manualBdayPos" type="text" placeholder="Посада (необов'язково)" />
+            <button class="btn btn-primary" onclick="haptic('success'); addManualBirthday()">Додати в список</button>
           </div>
-          <input id="manualBdayName" type="text" placeholder="Прізвище Ім'я По батькові" />
-          <input id="manualBdayPos" type="text" placeholder="Посада (необов'язково)" />
-          <button class="btn btn-primary" onclick="haptic('success'); addManualBirthday()">Додати в список</button>
-        </div>
+        </details>
 
         <div class="hint-box">
           Або завантажте таблицю Excel (<b>.xlsx</b>, <b>.xls</b>, <b>.csv</b>): <b>Прізвище | Ім'я | По батькові | Дата народження | Посада</b>.
@@ -1756,7 +1821,8 @@
         </div>
 
         <div class="field-label" id="bdayCountLabel">Завантажено записів: 0</div>
-        <div id="bdayPreviewList" style="display:flex;flex-direction:column;gap:5px;max-height:220px;overflow-y:auto;"></div>
+        <input id="bdaySearchInput" type="search" placeholder="🔎 Пошук за прізвищем або ім'ям..." oninput="renderBirthdaysList()" autocomplete="off" />
+        <div id="bdayPreviewList"></div>
       </div>
       <div class="modal-footer">
         <button class="btn" onclick="haptic('light'); closeModal('birthdaysModal')">Закрити</button>
@@ -1765,8 +1831,8 @@
   </div>
 
   <script>
-    const APP_VERSION = 'v1.9.10';
-    const APP_BUILD = 1910;
+    const APP_VERSION = 'v1.9.11';
+    const APP_BUILD = 1911;
     const SHIFTS = ['А', 'Б', 'В', 'Г', 'Д'];
     const EXAM_TYPES = ['ОП', 'ПБ', 'ПТЕ', 'НПАОП', 'РБ', 'ПНЯРБ'];
     const DOW_UA = ['Нд', 'Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб'];
@@ -3076,6 +3142,10 @@
 
         if (wasTimerActive && !pressTriggered) {
           selectRowDay(row.dataset.date);
+          if (dateCell) {
+            lastOpenedAt = Date.now();
+            openDayModal(row.dataset.date);
+          }
         }
       });
 
@@ -3704,8 +3774,10 @@
       const evs = state.events[editingDayStr] || [];
       const eList = document.getElementById('dayEventsList');
       if (!evs.length) {
-        eList.innerHTML = `<div style="font-size:13px;color:var(--text-muted);">Немає приміток на цю дату</div>`;
+        eList.innerHTML = '';
+        eList.style.display = 'none';
       } else {
+        eList.style.display = 'flex';
         eList.innerHTML = evs
           .map(
             (ev, idx) =>
@@ -3944,20 +4016,43 @@
     }
 
     function renderBirthdaysList() {
-      document.getElementById('bdayCountLabel').textContent = `Завантажено записів: ${state.birthdays.length}`;
+      const searchEl = document.getElementById('bdaySearchInput');
+      const query = searchEl ? searchEl.value.trim().toLowerCase() : '';
       const list = document.getElementById('bdayPreviewList');
+      const countLbl = document.getElementById('bdayCountLabel');
+
       if (!state.birthdays.length) {
+        countLbl.textContent = 'Завантажено записів: 0';
         list.innerHTML = `<div style="font-size:13px;color:var(--text-muted);">Список порожній</div>`;
         return;
       }
-      list.innerHTML = state.birthdays
-        .slice(0, 150)
-        .map((b, idx) => {
+
+      const indexed = state.birthdays.map((b, idx) => ({ b, idx }));
+      const filtered = query
+        ? indexed.filter(({ b }) => {
+            const [mm, dd] = (b.mmdd || '').split('-');
+            const hay = `${b.name || ''} ${b.position || ''} ${b.shift || ''} ${dd}.${mm}`.toLowerCase();
+            return hay.includes(query);
+          })
+        : indexed;
+
+      countLbl.textContent = query
+        ? `Знайдено: ${filtered.length} з ${state.birthdays.length}`
+        : `Завантажено записів: ${state.birthdays.length}`;
+
+      if (!filtered.length) {
+        list.innerHTML = `<div style="font-size:13px;color:var(--text-muted);">Нічого не знайдено</div>`;
+        return;
+      }
+
+      list.innerHTML = filtered
+        .slice(0, 300)
+        .map(({ b, idx }) => {
           const [mm, dd] = b.mmdd.split('-');
           const rightMeta = [b.position ? escapeHtml(b.position) : '', b.shift ? 'Зміна ' + escapeHtml(b.shift) : ''].filter(Boolean).join(' · ');
           return `<div class="list-item">
             <span><b>${dd}.${mm}</b> — ${escapeHtml(b.name)}${rightMeta ? ` <span style="color:var(--text-muted)">(${rightMeta})</span>` : ''}</span>
-            <button class="btn btn-danger" style="padding:3px 7px;font-size:11px;" onclick="haptic('light'); removeBirthday(${idx})">✕</button>
+            <button class="btn btn-danger" style="padding:3px 7px;font-size:11px;flex-shrink:0;" onclick="haptic('light'); removeBirthday(${idx})">✕</button>
           </div>`;
         })
         .join('');
